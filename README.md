@@ -49,6 +49,8 @@ Rules:
 
 The reviewer is read-only and gets at most 2 fix rounds per PR. If it is still not right after that, the lead escalates the tier or brings it to the human.
 
+If new scope is added to a PR after it was approved, the added scope is a new review cycle: it gets its own risk class and its own 2 fix rounds, and the reviewer checks only the delta since the last approved head.
+
 ## Best-of-N (on request only)
 
 For hard sub-tasks with objective tests: run 2 tier-1 agents in parallel on separate branches. The first one that passes CI wins; close the other PR. No LLM judge needed.

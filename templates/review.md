@@ -9,6 +9,8 @@ Report, in this order:
 
 End with one line: `APPROVE` or `CHANGES REQUESTED`.
 
+At most 2 fix rounds per review cycle. If new scope is added after the PR was approved, treat that as a new cycle: its own risk class, its own 2 fix rounds, and review only the delta since the last approved head.
+
 Checklist:
 - [ ] CI is green
 - [ ] Change matches the brief and stays in scope

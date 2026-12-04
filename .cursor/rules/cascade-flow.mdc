@@ -10,4 +10,5 @@ When you delegate coding work to cloud agents:
 - At most 2 attempts per tier; escalate on the same PR with the real error.
 - Send a PR to review only when CI is green.
 - Review level follows risk: trivial none, normal 1 round, security-sensitive 2 rounds with a different model family.
+- If new scope is added after a PR is approved, that scope is a new review cycle: its own risk class, its own 2 fix rounds, reviewer checks only the delta since the last approved head.
 - Never merge, tag or release without explicit human approval.
