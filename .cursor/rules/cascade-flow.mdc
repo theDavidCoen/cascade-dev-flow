@@ -5,10 +5,16 @@ alwaysApply: false
 
 When you delegate coding work to cloud agents:
 
-- Write a brief using templates/brief.md before launching.
-- Start at the cheapest tier that fits (see docs/routing.md): composer-2.5, then grok-4.7, then Anthropic models only if needed.
-- At most 2 attempts per tier; escalate on the same PR with the real error.
-- Send a PR to review only when CI is green.
-- Review level follows risk: trivial none, normal 1 round, security-sensitive 2 rounds with a different model family.
-- If new scope is added after a PR is approved, that scope is a new review cycle: its own risk class, its own 2 fix rounds, reviewer checks only the delta since the last approved head.
+- Step skips (trivial docs, version bump, behavior change) come only from README.md#step-exemptions; do not invent other shortcuts.
+- Before the formal plan, iterate with an agent prompted to be adversarial: poke holes, find missing definitions and open issues, and put every question to the human at once. The plan critic uses the same judgment floor as plan review, QA, and code review unless exemptions skip it.
+- Write a brief using templates/brief.md (full stack, devices or `none`, pre-change baseline, proving artifacts) and get the plan accepted through templates/plan-review.md when exemptions require it. Do not start implementation until the plan is accepted or the human overrides.
+- Start execution at the cheapest tier that fits (see docs/routing.md): composer-2.5, then grok-4.7, then Anthropic models only if needed.
+- Judgment roles (plan critic, plan review, QA, code review): when the product has no data collection and no account system, cheaper models are OK; otherwise use at least claude-opus-5-5 (reasoning medium, effort high). If that model id is missing, renamed, or rate-limited, stop and ask the human for the replacement; never silently downgrade.
+- When the executor used Anthropic (tier 3), judgment roles use fresh-context claude-opus-5-5 with no shared history with the executor, and human co-review is mandatory before merge.
+- At most 2 attempts per tier for execution; escalate on the same PR with the real error.
+- Unless README exemptions skip it, unit tests and CI are not enough: the executor must launch the real stack, test on devices or simulators when the product has a device surface, and compare against a pre-change baseline.
+- Send a PR to QA and review only when CI is green. Run the QA loop (templates/qa.md) before the code review loop (templates/review.md) when exemptions require them. QA never edits code. Reviewers are read-only.
+- Each plan-review, QA and code-review loop is adversarial, uses fresh context, and is capped at 10 rounds (they often agree in 4 or 5). Every finding needs a severity from README.md#finding-severities; fix bar matches the README.
+- Review level follows README risk table: exemptions for typo-only docs and docs/version bumps; normal and security-sensitive loops with cap 10; different model family for security-sensitive review when the executor is not Anthropic.
+- If new scope is added after a PR is approved, that scope is a new review cycle: its own risk class, its own loop with the 10-round cap, reviewer checks only the delta since the last approved head.
 - Never merge, tag or release without explicit human approval.
