@@ -5,10 +5,14 @@ alwaysApply: false
 
 When you delegate coding work to cloud agents:
 
-- Write a brief using templates/brief.md before launching.
-- Start at the cheapest tier that fits (see docs/routing.md): composer-2.5, then grok-4.7, then Anthropic models only if needed.
-- At most 2 attempts per tier; escalate on the same PR with the real error.
-- Send a PR to review only when CI is green.
-- Review level follows risk: trivial none, normal 1 round, security-sensitive 2 rounds with a different model family.
-- If new scope is added after a PR is approved, that scope is a new review cycle: its own risk class, its own 2 fix rounds, reviewer checks only the delta since the last approved head.
+- Before the formal plan, iterate with an agent prompted to be adversarial: poke holes, find missing definitions and open issues, and put every question to the human at once.
+- Write a brief using templates/brief.md (full stack, devices or `none`, pre-change baseline, proving artifacts) and get the plan accepted through templates/plan-review.md. Do not start implementation until the plan is accepted or the human overrides.
+- Start execution at the cheapest tier that fits (see docs/routing.md): composer-2.5, then grok-4.7, then Anthropic models only if needed.
+- Plan review, QA and code review are judgment roles. For anything other than a small pet project with no data collection and no account system, and for any security-sensitive change, do not use a model below claude-opus-5-5 (reasoning medium, effort high) for those roles.
+- At most 2 attempts per tier for execution; escalate on the same PR with the real error.
+- Unit tests and CI are not enough: the executor must launch the real stack, test on devices or simulators when the product has a device surface, and compare against a pre-change baseline.
+- Send a PR to QA and review only when CI is green. Run the QA loop (templates/qa.md) before the code review loop (templates/review.md). QA never edits code. Reviewers are read-only.
+- Each plan-review, QA and code-review loop is adversarial, uses fresh context, and is capped at 10 rounds (they often agree in 4 or 5). If they do not agree, the human decides.
+- Review level follows risk: trivial none, normal the code review loop, security-sensitive the same loop with a reviewer from a different model family and not below claude-opus-5-5.
+- If new scope is added after a PR is approved, that scope is a new review cycle: its own risk class, its own loop with the 10-round cap, reviewer checks only the delta since the last approved head.
 - Never merge, tag or release without explicit human approval.
