@@ -28,8 +28,8 @@ The human merges, tags, and releases. Agents do not run those git operations, in
 
 ## Flow
 
-1. **Critique.** The plan critic is one judgment agent, on the judgment model, with no shared history with the lead. It returns one list of holes and questions. The lead asks the human that list once, records the answers in the brief, and writes the plan. Further holes are plan-review findings. There is no second critic pass unless the human asks for one. Skip this step only when the human-confirmed exemption says so.
-2. **Brief and plan.** Fill [templates/brief.md](templates/brief.md). The human confirms exemption, risk, data collection, and account system before any judgment launch and before execution. The accepted plan is pasted in the brief or committed on the branch before execution. A private chat link does not count. Do not start implementation until the plan is accepted, or the brief contains a human override.
+1. **Critique.** Before the plan critic is launched, the human confirms exemption, risk, data collection, and account system in the brief. Those fields pick the judgment model. Skip the critic only when that confirmed exemption says so. Otherwise the plan critic is one judgment agent, on that model, with no shared history with the lead. It returns one list of holes and questions. The lead asks the human that list once, records the answers in the brief, and writes the plan. Further holes are plan-review findings. There is no second critic pass unless the human asks for one.
+2. **Brief and plan.** Finish [templates/brief.md](templates/brief.md): acceptance, stack, devices, baseline, and the rest. Exemption, risk, data collection, and account system were confirmed in step 1. The accepted plan is pasted in the brief or committed on the branch before execution. A private chat link does not count. Do not start implementation until the plan is accepted, or the brief contains a human override.
 3. **Plan review.** Unless the confirmed exemption skips it. The lead runs the loop in [Loops](#loops). The plan reviewer writes one report and stops.
 4. **Execute.** Launch at the [starting attempt](#starting-attempt). The executor opens a draft PR. Unless the confirmed exemption skips them, unit tests and CI are not enough: launch the real stack, re-test against that running system, and compare to the pre-change baseline. When the brief sets device proof to `human`, the human runs the named commands and attaches the artifacts. The executor does not claim it ran a device or a simulator this Linux cloud agent cannot run. QA fails the PR when those artifacts are missing.
 5. **CI gate.** CI is the commands in the brief. Tests, typecheck, lint, and build must be green when the brief lists them. A missing lint or typecheck script is green only when the brief lists that command as `absent`. Do not invent an extra job. Red CI returns to the executor as an [execution attempt](#what-counts-as-an-attempt). QA and the reviewer never see a red build.
@@ -83,7 +83,7 @@ Launch a third-party model in a Cursor cloud agent only when the brief contains 
 
 ### Stop
 
-If a named model is missing, renamed, rate-limited, absent from this plan, or refused for lack of prepaid credit, stop and ask the human. The human names the replacement in the brief. Do not silently downgrade. This covers execution and every judgment role.
+If a named model is missing, renamed, rate-limited, absent from this plan, or refused for lack of prepaid credit, stop and ask the human. The human names the replacement in the brief. If that replacement is third-party, the brief must also contain `credit: approved`. Do not silently downgrade. This covers execution and every judgment role.
 
 ### What counts as an attempt
 
@@ -91,11 +91,11 @@ An execution attempt is one row of the ladder below: a launch whose job is to ge
 
 A follow-up may repeat the same model and the same params on the same agent. Paste the failing log verbatim. Any change of model id or of any param is a new cloud agent, on the same branch and the same PR. The new agent does not inherit the previous chat.
 
-The ladder is the path to the first green CI, from the starting attempt. Until that first green CI, a red CI run advances to the next row.
+The ladder is the path to the first green CI, from the starting attempt. Until that first green CI, on the normal ladder, a red CI run advances to the next row.
 
-After that first green CI, a QA or review fix is a follow-up on the current executor. It does not advance the ladder. The new commit then follows [Loops](#loops). If that follow-up's CI stays red, advance to the next row that opens a new agent, and paste the log. If no such row remains, stop and ask the human.
+After that first green CI, on the normal ladder, a QA or review fix is a follow-up on the current executor. It does not advance the ladder. The new commit then follows [Loops](#loops). If that follow-up's CI stays red, advance to the next row that opens a new agent, and paste the log. If no such row remains, stop and ask the human.
 
-On the security-sensitive start, a red CI run uses the one follow-up in that section, then stops for the human.
+On the security-sensitive path, a red CI run before the first green uses one same-params follow-up, then stops for the human. After the first green, a red CI from a QA or review fix gets one same-params follow-up, then stops for the human. That follow-up does not move to the Opus pair. The Opus pair runs only when the human sends it, and only with `credit: approved`.
 
 ### Attempt ladder
 
@@ -115,7 +115,7 @@ For Grok and Opus, use the standard `context` value from `GET /v1/models`. A max
 
 Attempts 3, 4, and 5 are new agents because the param changes. Each of those rows is one launch. After attempt 5 fails, stop and ask the human. The only later launch is the optional Opus pair in [Optional Claude](#optional-claude), and only with `credit: approved`.
 
-The executor family is every model that committed to the PR, including subagents. A subagent on a third-party model needs `credit: approved`.
+The executor families are the families of every model that committed to the PR, including subagents. A subagent on a third-party model needs `credit: approved`.
 
 ### Security-sensitive
 
@@ -134,8 +134,8 @@ Ask four questions:
 3. Does it change a contract other code depends on (API, schema, shared types)?
 4. Is it [security-sensitive](#security-sensitive)?
 
-- All of 1–4 "no": attempt 1, `composer-2.5`, `fast=false`.
-- Any of 1–3 "yes", and 4 "no": attempt 3, `grok-4.7`, `reasoning_effort=medium`, `fast=false`.
+- All of 1-4 "no": attempt 1, `composer-2.5`, `fast=false`.
+- Any of 1-3 "yes", and 4 "no": attempt 3, `grok-4.7`, `reasoning_effort=medium`, `fast=false`.
 - 4 "yes": the [security-sensitive start](#security-sensitive).
 
 An architecture decision is a new package boundary, a new public contract, or a change both sides cannot implement from the brief alone. It is not a synonym for "hard". It starts at attempt 3. It does not start on a third-party model. When question 4 is also "yes", the security-sensitive start wins.
@@ -175,12 +175,12 @@ Human co-review is a PR comment written by the human, `co-review ok`, after they
 
 Co-review is mandatory when either of these is true:
 
-- The change is security-sensitive and the judge's family is the executor's family.
-- The executor family includes Claude.
+- The change is security-sensitive and the judge's family is one of the executor families.
+- Claude is one of the executor families.
 
 On this plan the default judge is Grok. A Grok executor on a security-sensitive change is the first case: a fresh-context Grok judge, plus co-review. The same-family pair is expected here, because third-party models are outside the included pool.
 
-When the executor family includes Claude, the judge is `grok-4.7` at `reasoning_effort=xhigh` and `fast=false`. The judge is not another Claude session. Co-review is still mandatory.
+When Claude is one of the executor families, the judge is `grok-4.7` at `reasoning_effort=xhigh` and `fast=false`. The judge is not another Claude session. Co-review is still mandatory.
 
 Plan review uses the judgment model for the risk class in the brief. There is no executor yet. If execution later moves into a new family, repeat plan review once on the new diff before QA. QA uses the same model as code review.
 
@@ -195,7 +195,7 @@ Use Claude Opus (`claude-opus-5-5`) only in one of these cases:
 
 Params: `effort=high`, `fast=false`, standard `context`. Do not send `reasoning_effort`. Opus has no reasoning param.
 
-Opus is the different-family judge. It is recommended for security-sensitive code review, where the executor is Grok. When Opus judges a Grok executor, the families differ, so the same-family co-review case does not apply. Co-review still applies when Claude committed to the PR.
+Opus is an optional different-family judge for security-sensitive code review, only with `credit: approved` or a local Anthropic subscription. The default judge stays Grok xhigh plus human co-review. Co-review still applies when Claude is one of the executor families.
 
 The same `credit: approved` line allows one optional executor after the first-party ladder is exhausted (attempt 5 failed, or the security-sensitive follow-up failed):
 

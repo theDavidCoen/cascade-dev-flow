@@ -61,15 +61,15 @@
   <rect class="bar1" x="56" y="176" width="4" height="80" rx="2"/>
   <text class="num n1" x="76" y="196">1</text>
   <text class="box-title" x="100" y="196">Critique</text>
-  <text class="box-text" x="76" y="224">One critic pass.</text>
-  <text class="box-text" x="76" y="244">Questions go to the human once.</text>
+  <text class="box-text" x="76" y="224">Human confirms the judge fields.</text>
+  <text class="box-text" x="76" y="244">Then one critic pass.</text>
 
   <rect class="c1" x="424" y="160" width="340" height="112" rx="12"/>
   <rect class="bar1" x="424" y="176" width="4" height="80" rx="2"/>
   <text class="num n1" x="444" y="196">2</text>
   <text class="box-title" x="468" y="196">Brief and plan</text>
-  <text class="box-text" x="444" y="224">Human confirms class and risk.</text>
-  <text class="box-text" x="444" y="244">Plan text lives on the branch.</text>
+  <text class="box-text" x="444" y="224">Plan text lives on the branch.</text>
+  <text class="box-text" x="444" y="244">Stack, devices, and baseline.</text>
 
   <rect class="c3" x="792" y="160" width="340" height="112" rx="12"/>
   <rect class="bar3" x="792" y="176" width="4" height="80" rx="2"/>
@@ -127,8 +127,9 @@
   <rect class="bar9" x="792" y="472" width="4" height="80" rx="2"/>
   <text class="num n9" x="812" y="492">9</text>
   <text class="box-title" x="836" y="492">Human OK</text>
-  <text class="box-text" x="812" y="520">Merge, tag, release: each approved.</text>
-  <text class="box-text" x="812" y="540">Agents do not. Builds run in CI.</text>
+  <text class="box-text" x="812" y="516">Merge, tag, release: each approved.</text>
+  <text class="box-text" x="812" y="534">Agents do not. Builds run in CI.</text>
+  <text class="box-text" x="812" y="552">co-review ok when Independence requires it.</text>
 
   <path class="edge" d="M396,512 L420,512" marker-end="url(#arrow)"/>
   <path class="edge" d="M764,512 L788,512" marker-end="url(#arrow)"/>

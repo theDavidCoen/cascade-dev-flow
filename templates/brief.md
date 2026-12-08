@@ -1,6 +1,6 @@
 # Brief
 
-The human confirms every field marked human before execution and before any judgment launch. The lead may propose a value. A proposal is not a confirmation. Lines only the human may write are listed in the README under Step exemptions.
+The human confirms every field marked (human) before the plan critic is launched, and before execution. Exemption, Risk, and Product signals pick the judgment model. The lead may propose a value. A proposal is not a confirmation. Lines only the human may write are listed in the README under Step exemptions.
 
 **Goal:** one sentence.
 
@@ -8,7 +8,7 @@ The human confirms every field marked human before execution and before any judg
 
 **Out of scope:** what it must not touch.
 
-**Exemption:** proposed class, `typo-only` or `any-other`. Skips apply only after the human writes `exemption: <class>`.
+**Exemption (human):** proposed class, `typo-only` or `any-other`. Skips apply only after the human writes `exemption: <class>`. Confirm this field, Risk, and Product signals before the plan critic is launched.
 
 **Risk (human):** `normal` or `security-sensitive`. Execution waits for `risk: <class>` written by the human. The definition is in the README.
 
