@@ -1,191 +1,177 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1250 1020" width="1250" height="1020" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 980" width="1200" height="980" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
   <title>Cascade Dev Flow</title>
+  <desc>Picture of the Cascade Dev Flow README. Not normative. The README at https://github.com/theDavidCoen/cascade-dev-flow wins if this picture disagrees.</desc>
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="#374151"/>
-    </marker>
-    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
     </marker>
     <style>
-      .bg { fill: #ffffff; }
-      .band { fill: #f9fafb; stroke: #e5e7eb; stroke-width: 1; }
-      .band-label { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; fill: #6b7280; }
-      .title { font-size: 22px; font-weight: 700; fill: #111827; }
-      .subtitle { font-size: 13px; fill: #6b7280; }
-      .box-title { font-size: 14px; font-weight: 700; fill: #111827; }
-      .box-text { font-size: 12px; fill: #374151; }
-      .mono { font-family: 'SFMono-Regular', Menlo, Consolas, monospace; font-size: 12px; fill: #111827; }
-      .edge { fill: none; stroke: #374151; stroke-width: 1.8; }
-      .edge-dashed { fill: none; stroke: #9ca3af; stroke-width: 1.5; stroke-dasharray: 6 4; }
-      .edge-red { fill: none; stroke: #b91c1c; stroke-width: 1.8; stroke-dasharray: 6 4; }
-      .edge-label { font-size: 11.5px; fill: #374151; }
-      .edge-label-red { font-size: 11.5px; fill: #b91c1c; font-weight: 600; }
-      .lead { fill: #ede9fe; stroke: #6d28d9; stroke-width: 2; }
-      .exec { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 2; }
-      .gate { fill: #dcfce7; stroke: #15803d; stroke-width: 2; }
-      .review { fill: #fef3c7; stroke: #b45309; stroke-width: 2; }
-      .qa { fill: #ffedd5; stroke: #c2410c; stroke-width: 2; }
-      .human { fill: #fee2e2; stroke: #b91c1c; stroke-width: 2; }
-      .t1 { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 2; }
-      .t2 { fill: #e0e7ff; stroke: #4338ca; stroke-width: 2; }
-      .t3 { fill: #ede9fe; stroke: #6d28d9; stroke-width: 2; }
-      .plain { fill: #ffffff; stroke: #d1d5db; stroke-width: 1.5; }
+      .bg { fill: #f8fafc; }
+      .panel { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1; }
+      .label { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; fill: #64748b; }
+      .title { font-size: 26px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 14px; fill: #475569; }
+      .url { font-size: 12px; fill: #64748b; }
+      .pill { fill: #fffbeb; stroke: #fcd34d; stroke-width: 1; }
+      .pill-text { font-size: 12px; font-weight: 700; fill: #92400e; }
+      .box-title { font-size: 15px; font-weight: 700; fill: #0f172a; }
+      .box-text { font-size: 13px; fill: #334155; }
+      .num { font-size: 18px; font-weight: 700; }
+      .edge { fill: none; stroke: #94a3b8; stroke-width: 1.5; }
+      .chip-title { font-size: 14px; font-weight: 700; fill: #0f172a; }
+      .chip-text { font-size: 13px; fill: #334155; }
+      .rule-title { font-size: 14px; font-weight: 700; fill: #0f172a; }
+      .rule-text { font-size: 13px; fill: #334155; }
+      .foot { font-size: 12px; fill: #64748b; }
+      .c1 { fill: #f5f3ff; stroke: #ddd6fe; }
+      .c3 { fill: #fffbeb; stroke: #fde68a; }
+      .c4 { fill: #eff6ff; stroke: #bfdbfe; }
+      .c5 { fill: #ecfdf5; stroke: #a7f3d0; }
+      .c6 { fill: #fff7ed; stroke: #fed7aa; }
+      .c9 { fill: #fef2f2; stroke: #fecaca; }
+      .n1 { fill: #6d28d9; }
+      .n3 { fill: #b45309; }
+      .n4 { fill: #1d4ed8; }
+      .n5 { fill: #047857; }
+      .n6 { fill: #c2410c; }
+      .n9 { fill: #b91c1c; }
+      .bar1 { fill: #6d28d9; }
+      .bar3 { fill: #d97706; }
+      .bar4 { fill: #2563eb; }
+      .bar5 { fill: #059669; }
+      .bar6 { fill: #ea580c; }
+      .bar9 { fill: #dc2626; }
+      .chip { fill: #ffffff; stroke: #fecaca; stroke-width: 1; }
     </style>
   </defs>
 
-  <rect class="bg" x="0" y="0" width="1250" height="1020"/>
-  <text class="title" x="40" y="40">Cascade Dev Flow</text>
-  <text class="subtitle" x="40" y="62">Adversarial plan review and QA, full-stack checks, a human approves every merge.</text>
+  <rect class="bg" width="1200" height="980"/>
 
-  <rect class="band" x="20" y="80" width="1210" height="310" rx="10"/>
-  <text class="band-label" x="36" y="100">MAIN FLOW</text>
+  <text class="title" x="40" y="46">Cascade Dev Flow</text>
+  <rect class="pill" x="1036" y="24" width="124" height="26" rx="13"/>
+  <text class="pill-text" x="1050" y="42">Not normative</text>
+  <text class="sub" x="40" y="74">Picture of the README flow. If this picture disagrees, the README wins.</text>
+  <text class="url" x="40" y="96">https://github.com/theDavidCoen/cascade-dev-flow</text>
 
-  <rect class="lead" x="36" y="116" width="220" height="92" rx="10"/>
-  <text class="box-title" x="52" y="140">1. Critique</text>
-  <text class="box-text" x="52" y="162">adversarial holes in the idea,</text>
-  <text class="box-text" x="52" y="178">all questions to the human</text>
-  <text class="box-text" x="52" y="194">at once</text>
+  <rect class="panel" x="32" y="116" width="1136" height="604" rx="16"/>
+  <text class="label" x="56" y="144">MAIN PATH</text>
 
-  <rect class="lead" x="286" y="116" width="220" height="92" rx="10"/>
-  <text class="box-title" x="302" y="140">2. Brief and plan</text>
-  <text class="box-text" x="302" y="162">scope, stack, devices,</text>
-  <text class="box-text" x="302" y="178">baseline, artifacts,</text>
-  <text class="box-text" x="302" y="194">starting tier</text>
+  <!-- row 1 -->
+  <rect class="c1" x="56" y="160" width="340" height="112" rx="12"/>
+  <rect class="bar1" x="56" y="176" width="4" height="80" rx="2"/>
+  <text class="num n1" x="76" y="196">1</text>
+  <text class="box-title" x="100" y="196">Critique</text>
+  <text class="box-text" x="76" y="224">Human confirms the judge fields.</text>
+  <text class="box-text" x="76" y="244">Then one critic pass.</text>
 
-  <rect class="review" x="536" y="116" width="220" height="92" rx="10"/>
-  <text class="box-title" x="552" y="140">3. Plan review loop</text>
-  <text class="box-text" x="552" y="162">fresh-context adversary,</text>
-  <text class="box-text" x="552" y="178">cap 10 (often 4 or 5),</text>
-  <text class="box-text" x="552" y="194">then human</text>
+  <rect class="c1" x="424" y="160" width="340" height="112" rx="12"/>
+  <rect class="bar1" x="424" y="176" width="4" height="80" rx="2"/>
+  <text class="num n1" x="444" y="196">2</text>
+  <text class="box-title" x="468" y="196">Brief and plan</text>
+  <text class="box-text" x="444" y="224">Plan text lives on the branch.</text>
+  <text class="box-text" x="444" y="244">Stack, devices, and baseline.</text>
 
-  <rect class="exec" x="786" y="116" width="220" height="92" rx="10"/>
-  <text class="box-title" x="802" y="140">4. Execute</text>
-  <text class="box-text" x="802" y="162">cloud agent, draft PR,</text>
-  <text class="box-text" x="802" y="178">run the real stack,</text>
-  <text class="box-text" x="802" y="194">compare to baseline</text>
+  <rect class="c3" x="792" y="160" width="340" height="112" rx="12"/>
+  <rect class="bar3" x="792" y="176" width="4" height="80" rx="2"/>
+  <text class="num n3" x="812" y="196">3</text>
+  <text class="box-title" x="836" y="196">Plan review</text>
+  <text class="box-text" x="812" y="224">One report per round.</text>
+  <text class="box-text" x="812" y="244">The lead runs the loop.</text>
 
-  <rect class="gate" x="36" y="268" width="200" height="100" rx="10"/>
-  <text class="box-title" x="52" y="294">5. CI gate</text>
-  <text class="box-text" x="52" y="316">tests, typecheck,</text>
-  <text class="box-text" x="52" y="332">lint, build</text>
-  <text class="box-text" x="52" y="348">must be green</text>
+  <path class="edge" d="M396,216 L420,216" marker-end="url(#arrow)"/>
+  <path class="edge" d="M764,216 L788,216" marker-end="url(#arrow)"/>
+  <path class="edge" d="M962,272 L962,290 L226,290 L226,308" marker-end="url(#arrow)"/>
 
-  <rect class="qa" x="266" y="268" width="200" height="100" rx="10"/>
-  <text class="box-title" x="282" y="294">6. QA loop</text>
-  <text class="box-text" x="282" y="316">independent adversary</text>
-  <text class="box-text" x="282" y="332">on the running stack,</text>
-  <text class="box-text" x="282" y="348">cap 10, never edits</text>
+  <!-- row 2 -->
+  <rect class="c4" x="56" y="308" width="340" height="112" rx="12"/>
+  <rect class="bar4" x="56" y="324" width="4" height="80" rx="2"/>
+  <text class="num n4" x="76" y="344">4</text>
+  <text class="box-title" x="100" y="344">Execute</text>
+  <text class="box-text" x="76" y="372">After the plan is accepted.</text>
+  <text class="box-text" x="76" y="392">Draft PR, stack, and devices.</text>
 
-  <rect class="review" x="496" y="268" width="200" height="100" rx="10"/>
-  <text class="box-title" x="512" y="294">7. Code review loop</text>
-  <text class="box-text" x="512" y="316">read-only, fresh context,</text>
-  <text class="box-text" x="512" y="332">cap 10 (often 4 or 5),</text>
-  <text class="box-text" x="512" y="348">level set by risk</text>
+  <rect class="c5" x="424" y="308" width="340" height="112" rx="12"/>
+  <rect class="bar5" x="424" y="324" width="4" height="80" rx="2"/>
+  <text class="num n5" x="444" y="344">5</text>
+  <text class="box-title" x="468" y="344">CI gate</text>
+  <text class="box-text" x="444" y="372">Commands named in the brief.</text>
+  <text class="box-text" x="444" y="392">Green before QA or review.</text>
 
-  <rect class="lead" x="726" y="268" width="200" height="100" rx="10"/>
-  <text class="box-title" x="742" y="294">8. Summary</text>
-  <text class="box-text" x="742" y="316">what changed, how it</text>
-  <text class="box-text" x="742" y="332">was proved, and</text>
-  <text class="box-text" x="742" y="348">what is risky</text>
+  <rect class="c6" x="792" y="308" width="340" height="112" rx="12"/>
+  <rect class="bar6" x="792" y="324" width="4" height="80" rx="2"/>
+  <text class="num n6" x="812" y="344">6</text>
+  <text class="box-title" x="836" y="344">QA</text>
+  <text class="box-text" x="812" y="372">One PR comment, then stop.</text>
+  <text class="box-text" x="812" y="392">QA never edits.</text>
 
-  <rect class="human" x="956" y="268" width="250" height="116" rx="10"/>
-  <text class="box-title" x="972" y="294">9. Human OK</text>
-  <text class="box-text" x="972" y="314">settles loop stalls;</text>
-  <text class="box-text" x="972" y="330">explicit approval for merge,</text>
-  <text class="box-text" x="972" y="346">SemVer tag, release (CI);</text>
-  <text class="box-text" x="972" y="362">co-review if executor is Anthropic</text>
+  <path class="edge" d="M396,364 L420,364" marker-end="url(#arrow)"/>
+  <path class="edge" d="M764,364 L788,364" marker-end="url(#arrow)"/>
+  <path class="edge" d="M962,420 L962,438 L226,438 L226,456" marker-end="url(#arrow)"/>
 
-  <path class="edge" d="M256,162 L284,162" marker-end="url(#arrow)"/>
-  <path class="edge" d="M506,162 L534,162" marker-end="url(#arrow)"/>
-  <path class="edge" d="M756,162 L784,162" marker-end="url(#arrow)"/>
-  <path class="edge" d="M896,208 L896,248 L136,248 L136,266" marker-end="url(#arrow)"/>
-  <path class="edge" d="M236,318 L264,318" marker-end="url(#arrow)"/>
-  <path class="edge" d="M466,318 L494,318" marker-end="url(#arrow)"/>
-  <path class="edge" d="M696,318 L724,318" marker-end="url(#arrow)"/>
-  <path class="edge" d="M926,318 L954,318" marker-end="url(#arrow)"/>
+  <!-- row 3 -->
+  <rect class="c3" x="56" y="456" width="340" height="112" rx="12"/>
+  <rect class="bar3" x="56" y="472" width="4" height="80" rx="2"/>
+  <text class="num n3" x="76" y="492">7</text>
+  <text class="box-title" x="100" y="492">Code review</text>
+  <text class="box-text" x="76" y="520">One PR comment, then stop.</text>
+  <text class="box-text" x="76" y="540">The reviewer never edits.</text>
 
-  <path class="edge-red" d="M646,116 C646,88 396,88 396,114" marker-end="url(#arrow-red)"/>
-  <text class="edge-label-red" x="430" y="86">plan changes (cap 10)</text>
-  <path class="edge-red" d="M136,368 C136,400 896,400 896,210" marker-end="url(#arrow-red)"/>
-  <text class="edge-label-red" x="430" y="396">red CI, QA or review: back to executor (loops cap 10)</text>
+  <rect class="c1" x="424" y="456" width="340" height="112" rx="12"/>
+  <rect class="bar1" x="424" y="472" width="4" height="80" rx="2"/>
+  <text class="num n1" x="444" y="492">8</text>
+  <text class="box-title" x="468" y="492">Summary</text>
+  <text class="box-text" x="444" y="520">Links CI, PASS, APPROVE,</text>
+  <text class="box-text" x="444" y="540">and the proving artifacts.</text>
 
-  <rect class="band" x="20" y="430" width="760" height="250" rx="10"/>
-  <text class="band-label" x="36" y="450">CASCADE ROUTING (step 4, execution only)</text>
+  <rect class="c9" x="792" y="456" width="340" height="112" rx="12"/>
+  <rect class="bar9" x="792" y="472" width="4" height="80" rx="2"/>
+  <text class="num n9" x="812" y="492">9</text>
+  <text class="box-title" x="836" y="492">Human OK</text>
+  <text class="box-text" x="812" y="516">Merge, tag, release: each approved.</text>
+  <text class="box-text" x="812" y="534">Agents do not. Builds run in CI.</text>
+  <text class="box-text" x="812" y="552">co-review ok when Independence requires it.</text>
 
-  <rect class="t1" x="40" y="470" width="220" height="130" rx="10"/>
-  <text class="box-title" x="56" y="496">Tier 1</text>
-  <text class="mono" x="56" y="518">composer-2.5</text>
-  <text class="box-text" x="56" y="542">mechanical, up to 3 files,</text>
-  <text class="box-text" x="56" y="559">clear spec, executable</text>
-  <text class="box-text" x="56" y="576">acceptance test</text>
+  <path class="edge" d="M396,512 L420,512" marker-end="url(#arrow)"/>
+  <path class="edge" d="M764,512 L788,512" marker-end="url(#arrow)"/>
 
-  <rect class="t2" x="290" y="470" width="220" height="130" rx="10"/>
-  <text class="box-title" x="306" y="496">Tier 2</text>
-  <text class="mono" x="306" y="518">grok-4.7</text>
-  <text class="box-text" x="306" y="542">reasoning medium, then high;</text>
-  <text class="box-text" x="306" y="559">coupled files, unknown-cause</text>
-  <text class="box-text" x="306" y="576">bugs, shared contracts</text>
+  <text class="label" x="56" y="596">RETURNS</text>
 
-  <rect class="t3" x="540" y="470" width="220" height="130" rx="10"/>
-  <text class="box-title" x="556" y="496">Tier 3 (only if needed)</text>
-  <text class="mono" x="556" y="518">claude-sonnet-5-5</text>
-  <text class="mono" x="556" y="536">claude-opus-5-5</text>
-  <text class="box-text" x="556" y="559">architecture, conflicts,</text>
-  <text class="box-text" x="556" y="576">last-resort failures</text>
+  <rect class="chip" x="56" y="608" width="340" height="92" rx="10"/>
+  <rect class="bar9" x="56" y="620" width="4" height="68" rx="2"/>
+  <text class="chip-title" x="76" y="636">Plan rejected</text>
+  <text class="chip-text" x="76" y="660">The lead updates step 2.</text>
+  <text class="chip-text" x="76" y="680">Not an execution attempt.</text>
 
-  <path class="edge-red" d="M260,535 L288,535" marker-end="url(#arrow-red)"/>
-  <path class="edge-red" d="M510,535 L538,535" marker-end="url(#arrow-red)"/>
-  <text class="edge-label-red" x="40" y="628">Escalate after 2 failed attempts per tier, on the same PR, with the real error.</text>
-  <text class="edge-label" x="40" y="648">Judgment (critic, plan review, QA, review): Opus 5.5 unless no data collection and no account system.</text>
-  <text class="edge-label" x="40" y="668">Anthropic executor: fresh Opus session, no shared history; human co-review required before merge.</text>
+  <rect class="chip" x="424" y="608" width="340" height="92" rx="10"/>
+  <rect class="bar9" x="424" y="620" width="4" height="68" rx="2"/>
+  <text class="chip-title" x="444" y="636">Red CI</text>
+  <text class="chip-text" x="444" y="660">Next execution attempt,</text>
+  <text class="chip-text" x="444" y="680">then step 5 again.</text>
 
-  <rect class="band" x="810" y="430" width="420" height="250" rx="10"/>
-  <text class="band-label" x="826" y="450">RISK-BASED REVIEW (step 7)</text>
+  <rect class="chip" x="792" y="608" width="340" height="92" rx="10"/>
+  <rect class="bar9" x="792" y="620" width="4" height="68" rx="2"/>
+  <text class="chip-title" x="812" y="636">QA or review rejected</text>
+  <text class="chip-text" x="812" y="660">Executor follow-up, then CI.</text>
+  <text class="chip-text" x="812" y="680">The cap counts judgment reports.</text>
 
-  <rect class="plain" x="830" y="470" width="380" height="54" rx="8"/>
-  <text class="box-title" x="846" y="493">Exempt + green CI</text>
-  <text class="box-text" x="846" y="512">typo-only docs or docs/version bump: see README exemptions</text>
+  <rect class="panel" x="32" y="740" width="1136" height="168" rx="16"/>
+  <text class="label" x="56" y="768">README SECTIONS</text>
 
-  <rect class="review" x="830" y="536" width="380" height="54" rx="8"/>
-  <text class="box-title" x="846" y="559">Normal</text>
-  <text class="box-text" x="846" y="578">code review loop, cap 10</text>
+  <text class="rule-title" x="56" y="798">Execution</text>
+  <text class="rule-text" x="56" y="822">Ladder and params, including fast=false.</text>
+  <text class="rule-text" x="56" y="842">Security-sensitive work starts at Grok xhigh.</text>
+  <text class="rule-text" x="56" y="862">README, Cascade routing.</text>
 
-  <rect class="human" x="830" y="602" width="380" height="74" rx="8"/>
-  <text class="box-title" x="846" y="625">Security-sensitive</text>
-  <text class="box-text" x="846" y="644">crypto, keys, auth, payments: cap 10, Opus floor;</text>
-  <text class="box-text" x="846" y="660">other family than executor when not Anthropic;</text>
-  <text class="box-text" x="846" y="676">Anthropic executor: fallback + human co-review</text>
+  <text class="rule-title" x="456" y="798">Judgment</text>
+  <text class="rule-text" x="456" y="822">Model, families, co-review, fix bar.</text>
+  <text class="rule-text" x="456" y="842">Loop cap: README, Risk-based review.</text>
+  <text class="rule-text" x="456" y="862">README, Judgment roles.</text>
 
-  <rect class="band" x="20" y="700" width="1210" height="290" rx="10"/>
-  <text class="band-label" x="36" y="720">BEST-OF-N (on request, hard sub-tasks with objective tests)</text>
+  <text class="rule-title" x="856" y="798">Scope</text>
+  <text class="rule-text" x="856" y="822">Best-of-N returns to step 5, then exemptions.</text>
+  <text class="rule-text" x="856" y="842">A confirmed exemption may skip steps.</text>
+  <text class="rule-text" x="856" y="862">README, Step exemptions.</text>
 
-  <rect class="t1" x="40" y="744" width="220" height="50" rx="8"/>
-  <text class="box-title" x="56" y="767">Agent A</text>
-  <text class="mono" x="130" y="767">composer-2.5</text>
-  <text class="box-text" x="56" y="785">branch A</text>
-
-  <rect class="t1" x="40" y="808" width="220" height="50" rx="8"/>
-  <text class="box-title" x="56" y="831">Agent B</text>
-  <text class="mono" x="130" y="831">composer-2.5</text>
-  <text class="box-text" x="56" y="849">branch B</text>
-
-  <rect class="gate" x="330" y="764" width="200" height="74" rx="10"/>
-  <text class="box-title" x="346" y="790">CI gate</text>
-  <text class="box-text" x="346" y="812">same acceptance</text>
-  <text class="box-text" x="346" y="828">commands for both</text>
-
-  <rect class="plain" x="600" y="764" width="300" height="74" rx="10"/>
-  <text class="box-title" x="616" y="790">First green PR wins</text>
-  <text class="box-text" x="616" y="812">close the other one;</text>
-  <text class="box-text" x="616" y="828">no LLM judge needed</text>
-
-  <path class="edge" d="M260,769 C295,769 295,794 328,794" marker-end="url(#arrow)"/>
-  <path class="edge" d="M260,833 C295,833 295,810 328,810" marker-end="url(#arrow)"/>
-  <path class="edge" d="M530,801 L598,801" marker-end="url(#arrow)"/>
-  <text class="edge-label" x="930" y="796">then continues at step 6 (QA)</text>
-  <path class="edge-dashed" d="M900,801 L925,801"/>
-
-  <text class="edge-label" x="40" y="900">Loops use more tokens than a single pass. The aim is a merge-ready PR. Human approval required; co-review mandatory when the executor is Anthropic.</text>
-  <text class="edge-label" x="40" y="920">Principles from Paul Puey, Edge #edge-teamwork, 2026-12-04, and EdgeApp/edge-dev-agents#6. This diagram is not a port of loop-kit.</text>
+  <text class="foot" x="40" y="940">Background only. The Slack notes and EdgeApp/edge-dev-agents#6 are not part of this flow.</text>
+  <text class="foot" x="40" y="960">This picture draws the full path. Human-confirmed exemptions are in the README.</text>
 </svg>
