@@ -1,8 +1,10 @@
 # Cascade Dev Flow
 
-A lightweight workflow for shipping code with AI coding agents in Cursor. A lead agent plans, an adversarial reviewer critiques the plan, cheap models may implement, deterministic checks and a full-stack QA loop come before code review, and a human approves every merge.
+A lightweight workflow for shipping code with AI coding agents in Cursor. A lead agent plans, one critic questions the idea, first-party models implement, CI and QA run before code review, and a human approves every merge, tag, and release.
 
-Inspired by [cryptosecco/octopus](https://github.com/cryptosecco/octopus) (a Claude Code command), adapted for Cursor cloud agents. Background for maintainers (not required to follow the flow): Paul Puey's 2026-12-04 #edge-teamwork Slack notes and principles from [EdgeApp/edge-dev-agents#6](https://github.com/EdgeApp/edge-dev-agents/pull/6). Those links may be private; every normative rule in this repo is self-contained below. This repo does not port loop-kit, Mason, or other Edge product machinery.
+This README is the only normative source. [docs/routing.md](docs/routing.md) points here. [templates/](templates/) are the forms. [docs/workflow.svg](docs/workflow.svg) is a picture of this file. [.cursor/rules/cascade-flow.mdc](.cursor/rules/cascade-flow.mdc) points here. If another file in this repo disagrees with this README, this README wins.
+
+Inspired by [cryptosecco/octopus](https://github.com/cryptosecco/octopus). Background for maintainers, not part of the flow: Paul Puey's 2026-12-04 #edge-teamwork Slack notes and principles from [EdgeApp/edge-dev-agents#6](https://github.com/EdgeApp/edge-dev-agents/pull/6). Those links may be private. This repo does not port loop-kit, Mason, or other Edge product machinery.
 
 ![Cascade Dev Flow](docs/workflow.svg)
 
@@ -10,126 +12,269 @@ Inspired by [cryptosecco/octopus](https://github.com/cryptosecco/octopus) (a Cla
 
 | Role | Who | Does |
 |---|---|---|
-| Lead | a planning agent (or you) | writes the plan and brief, picks the starting tier, escalates, summarizes for the human |
-| Plan critic | an adversarial agent, often in the same chat as the lead | before the formal plan, pokes holes, finds missing definitions and open issues; prompt it to be adversarial, it will not be by default; subject to the judgment floor in [Judgment roles](#judgment-roles) |
-| Plan reviewer | a separate agent with fresh context | reviews the plan against the code and the brief; does not write the plan or the code |
+| Lead | a planning agent, or you | writes the brief and the plan, launches every other agent, runs the loops, writes the summary |
+| Plan critic | one judgment agent, on the [judgment model](#default-model) | returns one list of holes and questions. It is not the lead's chat |
+| Plan reviewer | one judgment agent | reviews the plan against the code and the brief. Does not write the plan or the code |
 | Executor | a Cursor cloud agent | implements the accepted plan on a branch and opens a draft PR |
-| QA | a separate agent, never the executor | tests real behavior against the plan on the running stack (and devices when relevant); does not edit code |
-| Reviewer | a separate read-only agent | reviews the diff with fresh context, never pushes |
-| Human | you | settles disagreements when a loop hits its cap, co-reviews when required, and approves merge, tag and release |
+| QA | one judgment agent, never the executor | tests behavior against the plan. Posts one PR comment per round. Never edits, commits, or pushes |
+| Reviewer | one judgment agent | reviews the diff. Posts one PR comment per round. Never edits, commits, or pushes |
+| Human | you | confirms the brief, answers the critic, decides when a loop stalls or hits its cap, co-reviews when [Independence](#independence) requires it, and merges, tags, and releases |
+
+QA and the reviewer post the report where the next agent will see it: a PR comment. They then stop. The lead launches the next agent. A report that exists only in a chat does not count.
+
+Plan review runs before a PR may exist. The plan reviewer posts on the PR when one is open. Otherwise the lead commits the report on the branch next to the plan.
+
+The human merges, tags, and releases. Agents do not run those git operations, including after the human has approved. The lead's summary links the green CI run, the QA `PASS` comment, the review `APPROVE` comment, and the proving artifacts. The summary is not the approval surface.
 
 ## Flow
 
-1. **Critique.** Before writing the formal plan, iterate with an agent prompted to criticize the idea hard: missing definitions, open issues, contradictions, unstated edge cases. Put every question to the human at once. This step can take a long time even on a small task. Use the judgment floor for the plan critic unless an exemption in [Step exemptions](#step-exemptions) applies.
-2. **Brief and plan.** Goal, files in scope, acceptance criteria, the exact commands that prove it works, how to run the full stack, device or simulator targets if any, the baseline to compare against (behavior before the change), and the proving artifacts to capture.
-3. **Plan review loop.** Unless [Step exemptions](#step-exemptions) skips it: an independent adversarial plan reviewer, with fresh context, loops with the lead until both accept the plan, or until the cap (10 rounds; they often agree in 4 or 5). If they do not agree, the human decides. Do not start implementation until the plan is accepted or the human overrides.
-4. **Execute.** Launch a cloud agent at the starting tier. It opens a draft PR. Unless an exemption applies, unit tests and CI are not enough: the agent must launch and run the real stack, re-test and recode against that running system, use real devices or simulators when the product has a device surface, and compare behavior to the pre-change baseline.
-5. **CI gate.** Tests, typecheck, lint and build must be green. Red CI goes back to the executor; QA and the code reviewer never see it.
-6. **QA loop.** Unless exemptions skip it: an independent adversarial QA agent tests delivered behavior against the plan on the running stack (and devices when relevant). It loops with the executor until they agree, or until the cap (10 rounds; often 4 or 5). If they do not agree, the human decides. QA never edits code.
-7. **Code review loop.** Unless exemptions skip it: see [Risk-based review](#risk-based-review). The reviewer is adversarial and has fresh context. The loop cap is 10 rounds (often 4 or 5); if there is no agreement, the human decides.
-8. **Summary.** The lead writes a short, non-technical summary of what changed, how it was proved, and what is risky.
-9. **Human OK.** Merge, SemVer tag and release only after explicit approval. When [Anthropic executor fallback](#anthropic-executor-fallback) applies, human co-review is mandatory before merge. Builds run in CI.
+1. **Critique.** The plan critic is one judgment agent, on the judgment model, with no shared history with the lead. It returns one list of holes and questions. The lead asks the human that list once, records the answers in the brief, and writes the plan. Further holes are plan-review findings. There is no second critic pass unless the human asks for one. Skip this step only when the human-confirmed exemption says so.
+2. **Brief and plan.** Fill [templates/brief.md](templates/brief.md). The human confirms exemption, risk, data collection, and account system before any judgment launch and before execution. The accepted plan is pasted in the brief or committed on the branch before execution. A private chat link does not count. Do not start implementation until the plan is accepted, or the brief contains a human override.
+3. **Plan review.** Unless the confirmed exemption skips it. The lead runs the loop in [Loops](#loops). The plan reviewer writes one report and stops.
+4. **Execute.** Launch at the [starting attempt](#starting-attempt). The executor opens a draft PR. Unless the confirmed exemption skips them, unit tests and CI are not enough: launch the real stack, re-test against that running system, and compare to the pre-change baseline. When the brief sets device proof to `human`, the human runs the named commands and attaches the artifacts. The executor does not claim it ran a device or a simulator this Linux cloud agent cannot run. QA fails the PR when those artifacts are missing.
+5. **CI gate.** CI is the commands in the brief. Tests, typecheck, lint, and build must be green when the brief lists them. A missing lint or typecheck script is green only when the brief lists that command as `absent`. Do not invent an extra job. Red CI returns to the executor as an [execution attempt](#what-counts-as-an-attempt). QA and the reviewer never see a red build.
+6. **QA.** Unless the confirmed exemption skips it. The lead runs the loop. QA uses the same model as code review. QA posts one report and stops. QA never edits, commits, or pushes.
+7. **Code review.** Unless the confirmed exemption skips it. See [Risk-based review](#risk-based-review). The reviewer posts one report and stops. The reviewer never edits, commits, or pushes.
+8. **Summary.** The lead writes a short, non-technical summary and the links in [Roles](#roles).
+9. **Human OK.** The human may merge, and may tag or release. Merge, a SemVer tag, and a release each need their own explicit approval. This flow does not require a tag on every merge. Agents do not run those git operations. Builds run in CI. When [Independence](#independence) requires co-review, the human writes `co-review ok` on the PR before merge.
+
+When the confirmed exemption skips full stack, devices, or baseline, the brief says `skipped: <class>`. `none` means the product has no runnable stack, or no device surface. `skipped` and `none` are different.
 
 ## Step exemptions
 
-Use this table as the only source for skipping critique, plan review, QA, code review, or full-stack and baseline work. Other docs point here.
+The lead proposes one class in the brief. Skips apply only after the human writes `exemption: <class>` there. A value the lead filled in is a proposal until the human writes it.
 
-| Class | Qualifies when | Plan critic / plan review | QA loop | Code review loop | Full stack and baseline |
-|---|---|---|---|---|---|
-| Typo-only docs | Spelling, grammar, or formatting in docs only; no config semantics and no behavior change | Optional | Skip | Skip | Skip |
-| Docs or version/config bump | README, comments, templates in this repo, or dependency or config version bumps with no runtime behavior change | Brief only; plan review optional if acceptance is CI-only | Skip | Skip | Skip |
-| Any behavior change | Anything that could change runtime output, APIs, UX, security, persistence, or data | Required (judgment floor) | Required | Per [Risk-based review](#risk-based-review) | Required |
+`Optional` means the step runs unless the human writes `skip: <step>`. The step tokens are `plan-critic` and `plan-review`. QA, code review, and stack are `Skip` on the typo-only row, so they do not need a `skip:` line.
 
-Best-of-N winning PRs still follow this table: behavior-changing work does not skip QA or review.
+| Class | Qualifies when | Plan critic | Plan review | QA | Code review | Stack and baseline |
+|---|---|---|---|---|---|---|
+| `typo-only` | Spelling, grammar, or formatting in prose or comments. No code, config, lockfile, or behavior change | Optional | Optional | Skip | Skip | Skip |
+| `any-other` | Code, config, dependencies, lockfiles, runtime output, APIs, UX, security, persistence, or data | Required | Required | Required | Per [Risk-based review](#risk-based-review) | Required |
+
+A dependency bump, a lockfile bump, and a config change are `any-other`. When the change is also [security-sensitive](#security-sensitive), those rules apply as well. A security-sensitive change is never `typo-only`. If the human confirms `risk: security-sensitive`, use the `any-other` row.
+
+A Best-of-N winner still follows this table.
+
+### Lines only the human writes
+
+These lines count only in the human's own words. The lead does not write them.
+
+| Line | Where |
+|---|---|
+| `exemption: typo-only` or `exemption: any-other` | brief |
+| `skip: plan-critic` or `skip: plan-review` | brief, and only for an Optional cell |
+| `risk: normal` or `risk: security-sensitive` | brief |
+| `data collection: yes` or `data collection: no` | brief |
+| `account system: yes` or `account system: no` | brief |
+| `credit: approved` | brief |
+| `best-of-n: yes` | brief |
+| `co-review ok` | PR comment |
+| a deferral of a finding | brief |
 
 ## Cascade routing
 
-Start at the cheapest tier that can plausibly succeed. Move up only on evidence of failure.
+### Billing
 
-| Tier | Model (Cursor ids) | Use when |
+Composer and Grok are first-party. On The X Subscription (Plus, Premium, Super, Ultra) they draw from the included pool. Claude, GPT, and Gemini are third-party. Each third-party request is prepaid credit at API list price from the first token, on Premium and above, and third-party models are unavailable on Plus. Cloud agents ignore personal API keys. A local Anthropic subscription, including Claude Code, does not pay for a Cursor cloud agent.
+
+Set `fast=false` on every Composer, Grok, and Opus launch in this flow. `fast=true` is a higher-priced variant.
+
+Launch a third-party model in a Cursor cloud agent only when the brief contains `credit: approved` for this task. See [Optional Claude](#optional-claude).
+
+### Stop
+
+If a named model is missing, renamed, rate-limited, absent from this plan, or refused for lack of prepaid credit, stop and ask the human. The human names the replacement in the brief. Do not silently downgrade. This covers execution and every judgment role.
+
+### What counts as an attempt
+
+An execution attempt is one row of the ladder below: a launch whose job is to get the accepted plan to green CI. QA rounds and code-review rounds do not consume attempts.
+
+A follow-up may repeat the same model and the same params on the same agent. Paste the failing log verbatim. Any change of model id or of any param is a new cloud agent, on the same branch and the same PR. The new agent does not inherit the previous chat.
+
+The ladder is the path to the first green CI, from the starting attempt. Until that first green CI, a red CI run advances to the next row.
+
+After that first green CI, a QA or review fix is a follow-up on the current executor. It does not advance the ladder. The new commit then follows [Loops](#loops). If that follow-up's CI stays red, advance to the next row that opens a new agent, and paste the log. If no such row remains, stop and ask the human.
+
+On the security-sensitive start, a red CI run uses the one follow-up in that section, then stops for the human.
+
+### Attempt ladder
+
+Pass `model.params` explicitly. Confirm the model and the params with `GET /v1/models` before launch.
+
+Composer accepts `fast`. Grok accepts `reasoning_effort` (`low`, `medium`, `high`, `xhigh`), `context`, and `fast`. Opus accepts `effort`, `context`, and `fast`. Opus has no reasoning param. Do not send `reasoning_effort` to Opus. Sonnet accepts `reasoning_effort`. This flow does not launch Sonnet.
+
+For Grok and Opus, use the standard `context` value from `GET /v1/models`. A max-context number, including 500k, is the ceiling. Request it only when the brief asks. Do not send `context` to Composer.
+
+| Attempt | Agent | Params |
 |---|---|---|
-| 1 | `composer-2.5` | mechanical change, up to 3 files, unambiguous spec, executable acceptance test |
-| 2 | `grok-4.7` (reasoning medium, then high) | several coupled files, bug with unknown cause, shared contracts, or tier 1 failed twice |
-| 3 | `claude-sonnet-5-5`, then `claude-opus-5-5` (effort high) | only if tier 2 is not enough: architecture decisions, conflicts between sub-tasks, last-resort failures |
+| 1 | new `composer-2.5` | `fast=false` |
+| 2 | follow-up, same agent | same params, verbatim error |
+| 3 | new `grok-4.7` | `reasoning_effort=medium`, `fast=false`, standard `context` |
+| 4 | new `grok-4.7` | `reasoning_effort=high`, `fast=false`, same `context` |
+| 5 | new `grok-4.7` | `reasoning_effort=xhigh`, `fast=false`, same `context` |
 
-Rules:
-- At most 2 attempts per tier for execution.
-- Escalate on the same PR (follow-up to the same agent with a new model), passing the real CI, QA or review error, not a paraphrase.
-- Model ids change over time. Check the list your Cursor account offers and keep the order: Cursor-native and fast models first for execution, frontier models last.
+Attempts 3, 4, and 5 are new agents because the param changes. Each of those rows is one launch. After attempt 5 fails, stop and ask the human. The only later launch is the optional Opus pair in [Optional Claude](#optional-claude), and only with `credit: approved`.
 
-### Judgment roles
+The executor family is every model that committed to the PR, including subagents. A subagent on a third-party model needs `credit: approved`.
 
-The plan critic and every judgment role after it are subject to this section unless [Step exemptions](#step-exemptions) skips that role.
+### Security-sensitive
 
-**Cheaper models allowed** only when the product has **no data collection and no account system**. Cursor Grok or Composer may run the plan critic and other judgment roles in that case.
+Security-sensitive means the diff touches cryptography, key material, signing, authentication, authorization, sessions or tokens, secrets, payment or payout flows, permission boundaries, or a dependency that implements any of those.
 
-**Otherwise**, and for **any security-sensitive change**, do not use a model below `claude-opus-5-5` (reasoning medium, effort high) for the plan critic, plan review, QA, or code review. Execution may still start at a cheaper tier; judgment roles do not.
+The lead proposes the class. The human confirms it with `risk: security-sensitive` in the brief before execution. A reviewer may upgrade the class. If that happens before merge, stop the current executor and continue from the security-sensitive start. Nobody downgrades the class without a new human confirmation.
 
-If `claude-opus-5-5` is missing, renamed, or rate-limited in your Cursor account, **stop and ask the human**, who names the current best frontier model for judgment. Do not silently downgrade.
+Security-sensitive work starts on a new `grok-4.7` with `reasoning_effort=xhigh`, `fast=false`, and standard `context`. The next try is one follow-up with the same params. That follow-up belongs to this start only. It is not an extra retry after attempt 5 of the normal ladder. Then stop and ask the human. Do not use attempts 1 to 4. Do not split the change into smaller sub-tasks to reach attempt 1. An Opus execution launch after the follow-up fails requires `credit: approved`, as in [Optional Claude](#optional-claude).
 
-#### Different model family (security-sensitive code review)
+### Starting attempt
 
-The code reviewer should use a different model family than the executor when possible, at the Opus floor above.
+Ask four questions:
 
-#### Anthropic executor fallback
+1. Does it touch more than 3 files?
+2. Is the spec ambiguous, or is the cause of a bug unknown?
+3. Does it change a contract other code depends on (API, schema, shared types)?
+4. Is it [security-sensitive](#security-sensitive)?
 
-Tier 3 execution uses the Anthropic family. The Opus floor then cannot satisfy "different family" for judgment. When the executor is in the Anthropic family, every judgment role (plan critic if still required, plan review, QA, code review) must use a **fresh-context** `claude-opus-5-5` session with **no shared history** with the executor, and **human co-review is mandatory before merge** (in addition to the usual human OK).
+- All of 1–4 "no": attempt 1, `composer-2.5`, `fast=false`.
+- Any of 1–3 "yes", and 4 "no": attempt 3, `grok-4.7`, `reasoning_effort=medium`, `fast=false`.
+- 4 "yes": the [security-sensitive start](#security-sensitive).
+
+An architecture decision is a new package boundary, a new public contract, or a change both sides cannot implement from the brief alone. It is not a synonym for "hard". It starts at attempt 3. It does not start on a third-party model. When question 4 is also "yes", the security-sensitive start wins.
+
+### Examples
+
+- A config key rename in two files, with a test, where behavior can change: attempt 1. The class is `any-other`. The human confirms the exemption. A config edit is not `typo-only`.
+- A flaky test with an unknown cause: attempt 3.
+- Splitting a module into a new package boundary: an architecture decision, attempt 3. Plan critic, plan review, QA, and code review all run.
+- One file of signing code: security-sensitive. Execution starts at Grok `xhigh`, `fast=false`. Plan critic, plan review, QA, and code review all run. Proof is the real stack, device or simulator evidence when the product has a device surface, and a pre-change baseline.
+- A behavior change that is not security-sensitive, in a product with no data collection and no account system: execution follows the four questions. `composer-2.5` with `fast=false` may judge.
+- Typo-only prose: skips apply after the human writes `exemption: typo-only`.
+
+## Judgment roles
+
+Plan critic, plan review, QA, and code review are judgment roles. They use one model choice. If that model cannot be launched, follow [Stop](#stop).
+
+The human confirms these brief fields before any judgment launch: exemption class, `risk`, `data collection`, and `account system`.
+
+Data collection means the product persists or transmits personal data, identifiers, telemetry, or payment data. An account system means a user can authenticate, or the product stores per-user credentials. Local preferences with no identity are neither. If unsure, record yes.
+
+### Default model
+
+- Security-sensitive: `grok-4.7`, `reasoning_effort=xhigh`, `fast=false`.
+- Every other judgment launch: `grok-4.7`, `reasoning_effort=high`, `fast=false`. This includes products that have accounts or telemetry.
+- `composer-2.5` with `fast=false` may judge only when the product has no data collection, no account system, and the change is not security-sensitive.
+
+Create that agent as [Independence](#independence) describes. Follow-ups keep the same model and the same params.
+
+### Independence
+
+Composer, Grok, and Claude are three families. Sonnet and Opus are one family, Claude.
+
+Every judgment agent is a new agent. It shares no history with the executor or with the lead. Later rounds of that loop are follow-ups to that same judgment agent.
+
+Human co-review is a PR comment written by the human, `co-review ok`, after they have read the diff and re-run the acceptance commands. The lead must not post that line.
+
+Co-review is mandatory when either of these is true:
+
+- The change is security-sensitive and the judge's family is the executor's family.
+- The executor family includes Claude.
+
+On this plan the default judge is Grok. A Grok executor on a security-sensitive change is the first case: a fresh-context Grok judge, plus co-review. The same-family pair is expected here, because third-party models are outside the included pool.
+
+When the executor family includes Claude, the judge is `grok-4.7` at `reasoning_effort=xhigh` and `fast=false`. The judge is not another Claude session. Co-review is still mandatory.
+
+Plan review uses the judgment model for the risk class in the brief. There is no executor yet. If execution later moves into a new family, repeat plan review once on the new diff before QA. QA uses the same model as code review.
+
+### Optional Claude
+
+This section is optional. The default path does not use it.
+
+Use Claude Opus (`claude-opus-5-5`) only in one of these cases:
+
+- The developer runs that judge outside Cursor cloud agents, on their own Anthropic subscription (for example Claude Code on their own machine or plan).
+- The human has written `credit: approved` in the brief. That line is what allows a third-party model in a Cursor cloud agent. Running Claude Code inside a Cursor cloud agent is that kind of launch.
+
+Params: `effort=high`, `fast=false`, standard `context`. Do not send `reasoning_effort`. Opus has no reasoning param.
+
+Opus is the different-family judge. It is recommended for security-sensitive code review, where the executor is Grok. When Opus judges a Grok executor, the families differ, so the same-family co-review case does not apply. Co-review still applies when Claude committed to the PR.
+
+The same `credit: approved` line allows one optional executor after the first-party ladder is exhausted (attempt 5 failed, or the security-sensitive follow-up failed):
+
+| Launch | Agent | Params |
+|---|---|---|
+| 1 | new `claude-opus-5-5` | `effort=high`, `fast=false`, standard `context` |
+| 2 | follow-up, same agent | same params, verbatim error |
+
+Then stop and ask the human. This flow has no Sonnet step. This flow does not launch GPT or Gemini.
 
 ## Finding severities
 
-Every finding in plan review, QA, and code review must label one severity: `critical`, `high`, `medium`, or `low`.
+Every finding in plan review, QA, and code review has one severity: `critical`, `high`, `medium`, or `low`.
 
 | Severity | Meaning |
 |---|---|
-| `critical` | Unacceptable to ship: data loss, active security exposure, broken auth or payments, or total loss of a core user path with no workaround |
-| `high` | Serious defect or regression: major feature broken, contract violated, or blocking issue for the stated acceptance criteria |
+| `critical` | Unacceptable to ship: data loss, active security exposure, a weakened security property (crypto, auth, authz, tokens, payments, secrets) including one that is not yet exploited, broken auth or payments, or total loss of a core user path with no workaround |
+| `high` | Serious defect or regression: a major feature broken, a contract violated, or a blocking issue for the stated acceptance criteria |
 | `medium` | Incorrect or incomplete behavior with a reasonable workaround, or an important edge case missing |
-| `low` | Polish, clarity, minor inconsistency, or a suggestion that does not block shipping |
+| `low` | Polish, clarity, a minor inconsistency, or a suggestion that does not block shipping |
 
-Templates link here; use the same labels and fix bar below.
+Number findings `R<round>-<n>`. A finding is resolved only by a code change, a rebuttal that quotes a command and its output, or a deferral the human wrote in the brief.
 
 ## Risk-based review
 
-Applies when [Step exemptions](#step-exemptions) does not skip code review.
+Applies when [Step exemptions](#step-exemptions) does not skip code review. The model and the co-review rule are in [Judgment roles](#judgment-roles).
 
 | Change | Review |
 |---|---|
-| Typo-only docs or docs/version/config bump (no behavior change) with green CI | none (see exemptions table) |
-| Normal | code review loop, cap 10; reviewer at judgment floor; different family than executor when practical |
-| Security-sensitive (crypto, keys, auth, payments) | code review loop, cap 10; judgment floor; reviewer from a different model family than the executor when the executor is not Anthropic; when the executor is Anthropic, use [Anthropic executor fallback](#anthropic-executor-fallback) |
+| `typo-only`, human-confirmed, green CI | none |
+| `risk: normal` | code review loop on the [default model](#default-model) |
+| `risk: security-sensitive` | code review loop on the [default model](#default-model). Security findings stay in the [fix bar](#fix-bar). Co-review when [Independence](#independence) requires it |
 
-Each plan-review, QA and code-review loop uses a fresh-context agent. Prompt it to be adversarial; agents are not adversarial by default.
+Prompt every judgment agent to be adversarial. Agents are agreeable unless the prompt tells them not to be.
 
-**Fix bar** (plan review, QA, code review; every finding needs a severity):
-- Rounds 1 and 2: every finding must be addressed, rebutted with evidence, or deferred as out of scope with explicit human approval.
-- Rounds 3 and 4: `critical`, `high`, and `medium` findings only, with the same resolve options.
-- Rounds 5 through 10: `critical` and `high` only, with the same resolve options.
-- After 10 rounds, or if the two sides stall, the human decides.
+### Loops
 
-If new scope is added to a PR after it was approved, the added scope is a new review cycle: it gets its own risk class, its own loop with the 10-round cap, and the reviewer checks only the delta since the last approved head.
+The lead runs every loop. QA and the reviewer each post one report on the PR and stop. A round is one judgment report. Rounds after the first are follow-ups to the same judgment agent. The cap counts reports.
 
-These loops use more tokens than a single review pass. The aim is a merge-ready PR.
+The cap is 10 rounds for plan review, QA, and code review. The plan critic is one pass, and it is not part of this cap.
 
-## Best-of-N (on request only)
+If the fix bar for that round is met, the report's last line is `ACCEPT` (plan review), `PASS` (QA), or `APPROVE` (code review). Holding that line back over a finding the bar has dropped is a stall. A stall is also the same finding id unresolved for two reports. On a stall, or at the cap, the lead stops and asks the human.
 
-For hard sub-tasks with objective tests: run 2 tier-1 agents in parallel on separate branches. The first one that passes CI wins; close the other PR. No LLM judge needed. The winning PR still follows [Step exemptions](#step-exemptions) and judgment rules for any behavior change.
+Any commit after `PASS`, including a review fix or new scope, returns to the CI gate and then to QA before review can end `APPROVE`.
+
+New scope after approval is a new QA cycle and a new review cycle of the delta only. It has its own risk class. The reviewer checks the delta since the last approved head. The same cap applies. The delta still goes through CI and QA before `APPROVE`.
+
+### Fix bar
+
+The same bar covers plan review, QA, and code review.
+
+- Rounds 1 and 2: every finding is addressed, rebutted with a quoted command and its output, or deferred in the brief by the human.
+- Rounds 3 and 4: `critical`, `high`, and `medium`, with the same resolve options.
+- Rounds 5 through the cap: `critical` and `high`, with the same resolve options.
+
+On a security-sensitive change, a finding about a topic in the [security-sensitive](#security-sensitive) definition stays in the fix bar at every round, whatever its severity label. It cannot be deferred unless the human writes that deferral in the brief.
+
+## Best-of-N
+
+Best-of-N runs only after the human writes `best-of-n: yes` in the brief, and only when the risk is `normal` and the starting attempt is 1.
+
+The two parallel agents are `composer-2.5` with `fast=false`, on separate branches. They take the place of attempts 1 and 2, and they are not a follow-up pair. If neither CI run is green, continue at attempt 3 with both logs. If both are green, the first green PR continues and the lead closes the other. The winner still follows [Step exemptions](#step-exemptions).
 
 ## Files
 
 ```
-README.md                          this overview
-docs/workflow.svg                  diagram of the flow
-docs/routing.md                    how to pick and escalate tiers, and which models judge plans and reviews
-templates/brief.md                 brief template for the executor
-templates/plan-review.md           adversarial plan-reviewer prompt
-templates/qa.md                    adversarial QA prompt
-templates/review.md                adversarial code-reviewer prompt and checklist
-.cursor/rules/cascade-flow.mdc     drop-in Cursor rule for a lead agent
+README.md                          normative source for this flow
+docs/workflow.svg                  picture of this README; not a second policy
+docs/routing.md                    pointer to the starting attempt and the ladder
+templates/brief.md                 brief template
+templates/plan-review.md           plan-reviewer prompt
+templates/qa.md                    QA prompt
+templates/review.md                code-reviewer prompt
+.cursor/rules/cascade-flow.mdc     pointer to https://github.com/theDavidCoen/cascade-dev-flow
 ```
 
 ## Sources (optional background)
 
-Normative rules live in this README and linked docs only. The items below are historical pointers; Slack and some GitHub links may be private.
+Normative rules live in this README only. The items below are historical pointers. Slack and some GitHub links may be private.
 
 - Paul Puey, #edge-teamwork, 2026-12-04: [message 1](https://edgesecure.slack.com/archives/C0ATXJ6EYT1/p1796405538305489), [message 2](https://edgesecure.slack.com/archives/C0ATXJ6EYT1/p1796405758790999), [message 3](https://edgesecure.slack.com/archives/C0ATXJ6EYT1/p1796405873833209).
 - [EdgeApp/edge-dev-agents#6](https://github.com/EdgeApp/edge-dev-agents/pull/6) (implement-task workflow; principles only, not copied in).
