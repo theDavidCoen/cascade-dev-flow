@@ -14,7 +14,11 @@ The human confirms every field marked (human) before the plan critic is launched
 
 **Product signals (human):** `data collection: yes|no` and `account system: yes|no`. Definitions are in the README. If unsure, write yes.
 
+**Flow (human):** `flow: classic` or `flow: hybrid`. The lead asks before the plan critic is launched. Without this line the run is classic. Hybrid is for `risk: normal` only.
+
 **Execution:** model id, params, and the starting attempt from the README ladder. Set `fast=false`.
+
+**Local runtime (Hybrid only):** engine, agent harness, model id and quantization, chosen params, benchmark results. After the run: attempts used (H1-H3 and any classic rows), wall time per attempt, fallback yes or no, and the final `status` showing no model loaded.
 
 **Judgment:** model id and params from the README. The human writes `credit: approved` when a Cursor cloud agent will run a third-party model.
 

@@ -28,6 +28,8 @@ The human merges, tags, and releases. Agents do not run those git operations, in
 
 ## Flow
 
+Before step 1, the lead asks the human which variant to run: classic (this section) or [Hybrid](#hybrid-variant-experimental). Classic is the default.
+
 1. **Critique.** Before the plan critic is launched, the human confirms exemption, risk, data collection, and account system in the brief. Those fields pick the judgment model. Skip the critic only when that confirmed exemption says so. Otherwise the plan critic is one judgment agent, on that model, with no shared history with the lead. It returns one list of holes and questions. The lead asks the human that list once, records the answers in the brief, and writes the plan. Further holes are plan-review findings. There is no second critic pass unless the human asks for one.
 2. **Brief and plan.** Finish [templates/brief.md](templates/brief.md): acceptance, stack, devices, baseline, and the rest. Exemption, risk, data collection, and account system were confirmed in step 1. The accepted plan is pasted in the brief or committed on the branch before execution. A private chat link does not count. Do not start implementation until the plan is accepted, or the brief contains a human override.
 3. **Plan review.** Unless the confirmed exemption skips it. The lead runs the loop in [Loops](#loops). The plan reviewer writes one report and stops.
@@ -70,6 +72,7 @@ These lines count only in the human's own words. The lead does not write them.
 | `best-of-n: yes` | brief |
 | `co-review ok` | PR comment |
 | a deferral of a finding | brief |
+| `flow: hybrid` or `flow: classic` | brief |
 
 ## Cascade routing
 
@@ -84,6 +87,8 @@ Launch a third-party model in a Cursor cloud agent only when the brief contains 
 ### Stop
 
 If a named model is missing, renamed, rate-limited, absent from this plan, or refused for lack of prepaid credit, stop and ask the human. The human names the replacement in the brief. If that replacement is third-party, the brief must also contain `credit: approved`. Do not silently downgrade. This covers execution and every judgment role.
+
+In a [Hybrid](#hybrid-variant-experimental) run, the same applies when the local runtime or the local model is unavailable: stop and ask the human whether to fix it or switch the run to classic.
 
 ### What counts as an attempt
 
@@ -258,6 +263,67 @@ On a security-sensitive change, a finding about a topic in the [security-sensiti
 Best-of-N runs only after the human writes `best-of-n: yes` in the brief, and only when the risk is `normal` and the starting attempt is 1.
 
 The two parallel agents are `composer-2.5` with `fast=false`, on separate branches. They take the place of attempts 1 and 2, and they are not a follow-up pair. If neither CI run is green, continue at attempt 3 with both logs. If both are green, the first green PR continues and the lead closes the other. The winner still follows [Step exemptions](#step-exemptions).
+
+## Hybrid variant (experimental)
+
+Hybrid replaces the cloud executor with a coding agent that runs on a local open-weight model, on the human's own machine. Everything else is the classic flow: brief, plan critic, plan review, CI gate, QA, code review, fix bar, loops, judgment models, and human OK. Judges never run on the local model.
+
+### Choosing the variant
+
+- On every development task, before the plan critic is launched, the lead asks the human one question: classic or Hybrid. It skips the question only when the human already named the variant in the request.
+- Hybrid applies only after the human writes `flow: hybrid` in the brief. Without that line, the run is classic.
+- The lead offers Hybrid only when it can reach the [local runtime](#local-runtime). A lead whose setup disables Hybrid, or that runs where the runtime is unreachable, says so and runs classic.
+- Hybrid is for `risk: normal` only. On `risk: security-sensitive` the lead says Hybrid is not available and runs classic. If a reviewer upgrades the class during a Hybrid run, cancel the local agent, unload the model, and continue from the [security-sensitive start](#security-sensitive).
+- Best-of-N does not combine with Hybrid.
+
+### Local runtime
+
+The lead drives the local runtime through tools, never by hand. The runtime provides:
+
+| Capability | Does |
+|---|---|
+| `status` | loaded model, its params, memory in use, free memory, running agents |
+| `load` | loads one named model with params. Refuses params that do not fit free memory |
+| `unload` | stops the model and frees its memory |
+| `benchmark` | measures prompt speed, generation speed, and memory at given params |
+| `run` | starts a coding agent, with its subagents, on the PR branch in an isolated worktree, with the task and the accepted plan. Returns commits and log |
+| `cancel` | stops a running agent |
+| idle unload | unloads the model by itself after an idle timeout, even when the lead is gone |
+
+Recommended shape: an MCP server for these controls, with the model served on localhost through an OpenAI-compatible API. Engine, agent harness, and model are the human's setup, not this flow. The brief names them.
+
+### Params
+
+- The lead picks the params: context, parallel slots (the subagent count), quantization, and engine-specific knobs. It picks them from the task (files in scope, plan size, context needed) and from measured performance on this machine.
+- Before the first Hybrid run of a model on a machine, and after any engine or hardware change, the lead runs `benchmark` and records the results.
+- Params never exceed free memory. Leave room for CI, the full stack, and the rest of the system.
+- If a run fails for memory, or speed is too low for the task, the lead lowers context or slots. A change of params is a new local attempt.
+
+### Local ladder
+
+Ask the four questions in [Starting attempt](#starting-attempt) as usual. Hybrid puts three local attempts in front of the row they pick.
+
+| Attempt | Agent | Params |
+|---|---|---|
+| H1 | new local agent | lead-chosen params |
+| H2 | follow-up, same agent | same params, verbatim error |
+| H3 | new local agent | retuned params, change recorded |
+
+After H3 fails, unload the model and continue the classic ladder at the row the four questions picked, with every local log pasted. The other rules in [What counts as an attempt](#what-counts-as-an-attempt) apply to H1-H3 as they do to the classic rows. A reload of the same model with the same params after an idle unload is not a new attempt.
+
+The local model is its own family, named after its vendor (for example Qwen). Add it to the executor families. Judges stay on the [default model](#default-model).
+
+### Lifecycle
+
+- Load the model at step 4, before H1. Not earlier.
+- Keep it while the PR can still need executor follow-ups (CI, QA, or review fixes). Idle unload frees memory between rounds. Reload with the same params when a follow-up comes.
+- Unload when the summary is written, when the run falls back to the classic ladder, when a stop or stall goes to the human, and when the run is cancelled.
+- The local agent commits on the PR branch. When it cannot push or open the draft PR, the lead does.
+- The summary includes the final `status` output showing no model loaded.
+
+### Record
+
+The brief and the summary record, for every Hybrid run: engine, model id and quantization, params, benchmark results, attempts used (H1-H3 and any classic rows), wall time per attempt, the round that reached `PASS` and `APPROVE`, and whether the run fell back to the classic ladder. This keeps Hybrid runs comparable with classic runs.
 
 ## Files
 
