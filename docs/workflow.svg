@@ -162,7 +162,7 @@
 
   <rect class="panel" x="32" y="740" width="1136" height="248" rx="16"/>
   <text class="label" x="56" y="768">HYBRID SIDE PATH</text>
-  <text class="note" x="1144" y="768" text-anchor="end">Classic is the default. README wins.</text>
+  <text class="note" x="1144" y="768" text-anchor="end">Classic is the default question. Step 4 waits for flow: classic or flow: hybrid. README wins.</text>
   <rect class="c7" x="56" y="788" width="200" height="100" rx="12"/>
   <rect class="bar7" x="56" y="804" width="4" height="68" rx="2"/>
   <text class="box-title" x="76" y="818">Before 1</text>

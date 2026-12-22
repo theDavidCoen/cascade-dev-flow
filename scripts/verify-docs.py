@@ -19,16 +19,29 @@ def slugify(title: str) -> str:
     return s.strip("-")
 
 
+def github_unique_slug(base: str, used: set[str], counts: dict[str, int]) -> str:
+    """GitHub heading ids: first `slug`, then `slug-1`, `slug-2`, ..."""
+    n = counts.get(base, 0)
+    slug = base if n == 0 else f"{base}-{n}"
+    while slug in used:
+        n += 1
+        slug = f"{base}-{n}"
+    used.add(slug)
+    counts[base] = n + 1
+    return slug
+
+
 def headings_by_file() -> dict[Path, set[str]]:
     out: dict[Path, set[str]] = {}
     for path in ROOT.rglob("*.md"):
         if ".git" in path.parts:
             continue
         slugs: set[str] = set()
+        counts: dict[str, int] = {}
         for line in path.read_text(encoding="utf-8").splitlines():
             m = re.match(r"^#{1,6}\s+(.+)$", line)
             if m:
-                slugs.add(slugify(m.group(1)))
+                github_unique_slug(slugify(m.group(1)), slugs, counts)
         out[path] = slugs
     return out
 
@@ -36,15 +49,18 @@ def headings_by_file() -> dict[Path, set[str]]:
 LINK_RE = re.compile(r"\[[^\]]*\]\((?P<href>[^)]+)\)")
 
 
-def resolve_link(from_file: Path, target: str) -> Path | None:
+def resolve_link(from_file: Path, target: str) -> tuple[Path | None, str | None]:
+    """Return (path, error). path is None for empty or external targets."""
     if not target or target.startswith("http://") or target.startswith("https://"):
-        return None
+        return None, None
     p = (from_file.parent / target).resolve()
     try:
         p.relative_to(ROOT.resolve())
     except ValueError:
-        return None
-    return p if p.exists() else None
+        return None, f"relative link escapes the repo: {target}"
+    if not p.exists():
+        return p, f"missing target file: {target}"
+    return p, None
 
 
 HYBRID_MARKERS = [
@@ -65,17 +81,19 @@ CONSISTENCY_FILES = [
 ]
 
 
-def parse_link(from_file: Path, href: str) -> tuple[Path | None, str | None]:
+def parse_link(
+    from_file: Path, href: str
+) -> tuple[Path | None, str | None, str | None]:
     href = unquote(href.strip())
     if href.startswith("#"):
-        return from_file, href[1:]
+        return from_file, href[1:], None
     if "#" in href:
         path_part, anchor = href.split("#", 1)
         if not path_part:
-            return from_file, anchor
-        resolved = resolve_link(from_file, path_part)
-        return resolved, anchor
-    return None, None
+            return from_file, anchor, None
+        resolved, err = resolve_link(from_file, path_part)
+        return resolved, anchor, err
+    return None, None, None
 
 
 def main() -> int:
@@ -100,8 +118,25 @@ def main() -> int:
             continue
         text = md.read_text(encoding="utf-8")
         for m in LINK_RE.finditer(text):
-            resolved, anchor = parse_link(md, m.group("href"))
-            if anchor is None or resolved is None:
+            href = m.group("href")
+            resolved, anchor, link_err = parse_link(md, href)
+            if anchor is None:
+                continue
+            if link_err:
+                errors.append(
+                    f"{md.relative_to(ROOT)}: relative # link {href!r} {link_err}"
+                )
+                continue
+            if resolved is None:
+                errors.append(
+                    f"{md.relative_to(ROOT)}: relative # link {href!r} has no target file"
+                )
+                continue
+            if not resolved.exists():
+                errors.append(
+                    f"{md.relative_to(ROOT)}: relative # link {href!r} points to missing file "
+                    f"{resolved}"
+                )
                 continue
             decoded = anchor.lower()
             slugs = heading_map.get(resolved, set())
@@ -115,10 +150,7 @@ def main() -> int:
             else:
                 cross_file_count += 1
 
-    readme_text = (ROOT / "README.md").read_text(encoding="utf-8")
-    readme_slugs = {
-        slugify(h) for h in re.findall(r"^#+\s+(.+)$", readme_text, re.M)
-    }
+    readme_slugs = heading_map.get(ROOT / "README.md", set())
     if "hybrid-variant-experimental" not in readme_slugs:
         errors.append("README missing Hybrid variant (experimental) heading slug")
 

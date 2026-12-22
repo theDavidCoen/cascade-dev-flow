@@ -32,7 +32,7 @@ The human confirms every field marked (human) before the plan critic is launched
 
 **Devices:** real devices or simulators to exercise. Required when the confirmed exemption says so. When that class skips them, write `skipped: <class>`. Write `none` only when the product has no device surface.
 
-**Device proof:** `cloud` or `human`. Use `human` when the proof needs a device or a simulator the executor that actually ran cannot run (including a local Hybrid agent without that simulator). Name the commands the human runs and the artifacts they attach. QA fails the PR if those artifacts are missing.
+**Device proof:** `cloud` or `human`. Use `human` when the proof needs a device or a simulator the executor which actually ran cannot run (including a local Hybrid agent without that simulator). Name the commands the human runs and the artifacts they attach. QA fails the PR if those artifacts are missing.
 
 **Baseline:** how to capture behavior before the change and how to compare after. Required when the confirmed exemption says so. When that class skips it, write `skipped: <class>`.
 
