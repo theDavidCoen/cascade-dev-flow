@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1212" width="1200" height="1212" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1248" width="1200" height="1248" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
   <title>Cascade Dev Flow</title>
   <desc>Picture of the Cascade Dev Flow README. Not normative. The README at https://github.com/theDavidCoen/cascade-dev-flow wins if this picture disagrees.</desc>
   <defs>
@@ -42,14 +42,14 @@
       .bar6 { fill: #ea580c; }
       .bar9 { fill: #dc2626; }
       .c7 { fill: #f0fdfa; stroke: #99f6e4; }
-      .n7 { fill: #0f766e; }
       .bar7 { fill: #0d9488; }
+      .dash { fill: none; stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 6 4; }
       .note { font-size: 12px; font-weight: 700; fill: #0f766e; }
       .chip { fill: #ffffff; stroke: #fecaca; stroke-width: 1; }
     </style>
   </defs>
 
-  <rect class="bg" width="1200" height="1212"/>
+  <rect class="bg" width="1200" height="1248"/>
 
   <text class="title" x="40" y="46">Cascade Dev Flow</text>
   <rect class="pill" x="1036" y="24" width="124" height="26" rx="13"/>
@@ -94,7 +94,7 @@
   <text class="box-title" x="100" y="344">Execute</text>
   <text class="box-text" x="76" y="372">After the plan is accepted.</text>
   <text class="box-text" x="76" y="392">Draft PR, stack, and devices.</text>
-  <text class="note" x="76" y="410">Hybrid: local executor, H1-H3</text>
+  <text class="note" x="76" y="410">Hybrid: load at 4, H1-H3; else classic row</text>
 
   <rect class="c5" x="424" y="308" width="340" height="112" rx="12"/>
   <rect class="bar5" x="424" y="324" width="4" height="80" rx="2"/>
@@ -126,8 +126,8 @@
   <rect class="bar1" x="424" y="472" width="4" height="80" rx="2"/>
   <text class="num n1" x="444" y="492">8</text>
   <text class="box-title" x="468" y="492">Summary</text>
-  <text class="box-text" x="444" y="520">Links CI, PASS, APPROVE,</text>
-  <text class="box-text" x="444" y="540">and the proving artifacts.</text>
+  <text class="box-text" x="444" y="520">Links CI, PASS or skipped,</text>
+  <text class="box-text" x="444" y="540">APPROVE, Hybrid record, artifacts.</text>
 
   <rect class="c9" x="792" y="456" width="340" height="112" rx="12"/>
   <rect class="bar9" x="792" y="472" width="4" height="80" rx="2"/>
@@ -161,56 +161,66 @@
   <text class="chip-text" x="812" y="680">The cap counts judgment reports.</text>
 
 
-  <rect class="panel" x="32" y="740" width="1136" height="212" rx="16"/>
-  <text class="label" x="56" y="768">HYBRID VARIANT (EXPERIMENTAL)</text>
-  <text class="note" x="1144" y="768" text-anchor="end">Classic is the default</text>
-  <rect class="c7" x="56" y="796" width="250" height="112" rx="12"/>
-  <rect class="bar7" x="56" y="812" width="4" height="80" rx="2"/>
-  <text class="box-title" x="76" y="824">Choose</text>
-  <text class="box-text" x="76" y="850">Lead asks before step 1.</text>
-  <text class="box-text" x="76" y="870">Human writes flow: hybrid.</text>
-  <text class="box-text" x="76" y="890">risk: normal only. No Best-of-N.</text>
-  <path class="edge" d="M306,852 L331,852" marker-end="url(#arrow)"/>
-  <rect class="c7" x="335" y="796" width="250" height="112" rx="12"/>
-  <rect class="bar7" x="335" y="812" width="4" height="80" rx="2"/>
-  <text class="box-title" x="355" y="824">Load and tune</text>
-  <text class="box-text" x="355" y="850">Load at step 4, not earlier.</text>
-  <text class="box-text" x="355" y="870">Benchmark, then lead sets params.</text>
-  <text class="box-text" x="355" y="890">Never above free memory.</text>
-  <path class="edge" d="M585,852 L610,852" marker-end="url(#arrow)"/>
-  <rect class="c7" x="614" y="796" width="250" height="112" rx="12"/>
-  <rect class="bar7" x="614" y="812" width="4" height="80" rx="2"/>
-  <text class="box-title" x="634" y="824">Local ladder</text>
-  <text class="box-text" x="634" y="850">H1 new local agent, H2 follow-up,</text>
-  <text class="box-text" x="634" y="870">H3 retuned params.</text>
-  <text class="box-text" x="634" y="890">Then the classic row picked.</text>
-  <path class="edge" d="M864,852 L889,852" marker-end="url(#arrow)"/>
-  <rect class="c7" x="893" y="796" width="250" height="112" rx="12"/>
-  <rect class="bar7" x="893" y="812" width="4" height="80" rx="2"/>
-  <text class="box-title" x="913" y="824">Unload</text>
-  <text class="box-text" x="913" y="850">At summary, fallback, stop, cancel.</text>
-  <text class="box-text" x="913" y="870">Idle unload between rounds.</text>
-  <text class="box-text" x="913" y="890">Summary shows no model loaded.</text>
-  <text class="rule-text" x="56" y="934">Only the executor changes. Critic, plan review, QA, and code review stay on the default model, never local. README, Hybrid variant.</text>
+  <path class="dash" d="M226,160 L56,824"/>
+  <rect class="panel" x="32" y="740" width="1136" height="248" rx="16"/>
+  <text class="label" x="56" y="768">HYBRID SIDE PATH</text>
+  <text class="note" x="1144" y="768" text-anchor="end">Classic is the default. README wins.</text>
+  <rect class="c7" x="56" y="788" width="200" height="100" rx="12"/>
+  <rect class="bar7" x="56" y="804" width="4" height="68" rx="2"/>
+  <text class="box-title" x="76" y="818">Before 1</text>
+  <text class="box-text" x="76" y="842">Choose variant.</text>
+  <text class="box-text" x="76" y="862">Human writes flow: hybrid.</text>
+  <text class="box-text" x="76" y="882">Normal risk. No Best-of-N.</text>
+  <path class="edge" d="M256,838 L281,838" marker-end="url(#arrow)"/>
+  <rect class="c7" x="285" y="788" width="200" height="100" rx="12"/>
+  <rect class="bar7" x="285" y="804" width="4" height="68" rx="2"/>
+  <text class="box-title" x="305" y="818">Step 4</text>
+  <text class="box-text" x="305" y="842">Benchmark if needed.</text>
+  <text class="box-text" x="305" y="862">Load, then H1.</text>
+  <text class="box-text" x="305" y="882">Four questions pick classic row.</text>
+  <path class="edge" d="M485,838 L510,838" marker-end="url(#arrow)"/>
+  <rect class="c7" x="514" y="788" width="200" height="100" rx="12"/>
+  <rect class="bar7" x="514" y="804" width="4" height="68" rx="2"/>
+  <text class="box-title" x="534" y="818">H2, H3</text>
+  <text class="box-text" x="534" y="842">H2 same params if allowed.</text>
+  <text class="box-text" x="534" y="862">H3 retune, reload, status.</text>
+  <text class="box-text" x="534" y="882">H3 fail: unload, classic row.</text>
+  <path class="edge" d="M714,838 L739,838" marker-end="url(#arrow)"/>
+  <rect class="c7" x="743" y="788" width="200" height="100" rx="12"/>
+  <rect class="bar7" x="743" y="804" width="4" height="68" rx="2"/>
+  <text class="box-title" x="763" y="818">Steps 5-7</text>
+  <text class="box-text" x="763" y="842">Same as main path.</text>
+  <text class="box-text" x="763" y="862">Idle unload when no run.</text>
+  <text class="box-text" x="763" y="882">Reload for follow-ups.</text>
+  <path class="edge" d="M943,838 L968,838" marker-end="url(#arrow)"/>
+  <rect class="c7" x="972" y="788" width="172" height="100" rx="12"/>
+  <rect class="bar7" x="972" y="804" width="4" height="68" rx="2"/>
+  <text class="box-title" x="992" y="818">Unload</text>
+  <text class="box-text" x="992" y="842">Summary, fallback,</text>
+  <text class="box-text" x="992" y="862">stop, stall, cancel.</text>
+  <text class="box-text" x="992" y="882">No model at end.</text>
+  <path class="dash" d="M614,888 L226,364" marker-end="url(#arrow)"/>
+  <text class="rule-text" x="56" y="930">Steps 1-3 and 5-9 follow the main path. Judges never run local. Switch to classic needs flow: classic in the brief. README, Hybrid variant.</text>
+  <text class="rule-text" x="56" y="952">Fallback after H3 joins the classic cloud row at Execute (step 4 classic ladder).</text>
 
-  <rect class="panel" x="32" y="972" width="1136" height="168" rx="16"/>
-  <text class="label" x="56" y="1000">README SECTIONS</text>
+  <rect class="panel" x="32" y="1008" width="1136" height="168" rx="16"/>
+  <text class="label" x="56" y="1036">README SECTIONS</text>
 
-  <text class="rule-title" x="56" y="1030">Execution</text>
-  <text class="rule-text" x="56" y="1054">Ladder and params, including fast=false.</text>
-  <text class="rule-text" x="56" y="1074">Security-sensitive work starts at Grok xhigh.</text>
-  <text class="rule-text" x="56" y="1094">README, Cascade routing.</text>
+  <text class="rule-title" x="56" y="1066">Execution</text>
+  <text class="rule-text" x="56" y="1090">Classic ladder and Hybrid H1-H3; fast=false.</text>
+  <text class="rule-text" x="56" y="1110">Security-sensitive starts at Grok xhigh.</text>
+  <text class="rule-text" x="56" y="1130">README, Cascade routing.</text>
 
-  <text class="rule-title" x="456" y="1030">Judgment</text>
-  <text class="rule-text" x="456" y="1054">Model, families, co-review, fix bar.</text>
-  <text class="rule-text" x="456" y="1074">Loop cap: README, Risk-based review.</text>
-  <text class="rule-text" x="456" y="1094">README, Judgment roles.</text>
+  <text class="rule-title" x="456" y="1066">Judgment</text>
+  <text class="rule-text" x="456" y="1090">Model, families, co-review, fix bar.</text>
+  <text class="rule-text" x="456" y="1110">Loop cap: README, Risk-based review.</text>
+  <text class="rule-text" x="456" y="1130">README, Judgment roles.</text>
 
-  <text class="rule-title" x="856" y="1030">Scope</text>
-  <text class="rule-text" x="856" y="1054">Best-of-N returns to step 5, then exemptions.</text>
-  <text class="rule-text" x="856" y="1074">A confirmed exemption may skip steps.</text>
-  <text class="rule-text" x="856" y="1094">README, Step exemptions.</text>
+  <text class="rule-title" x="856" y="1066">Scope</text>
+  <text class="rule-text" x="856" y="1090">Best-of-N not with Hybrid; step 5 after.</text>
+  <text class="rule-text" x="856" y="1110">A confirmed exemption may skip steps.</text>
+  <text class="rule-text" x="856" y="1130">README, Step exemptions.</text>
 
-  <text class="foot" x="40" y="1172">Background only. The Slack notes and EdgeApp/edge-dev-agents#6 are not part of this flow.</text>
-  <text class="foot" x="40" y="1192">This picture draws the full path. Human-confirmed exemptions are in the README.</text>
+  <text class="foot" x="40" y="1208">Background only. The Slack notes and EdgeApp/edge-dev-agents#6 are not part of this flow.</text>
+  <text class="foot" x="40" y="1228">This picture draws the full path. Human-confirmed exemptions are in the README.</text>
 </svg>
