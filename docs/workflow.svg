@@ -175,7 +175,7 @@
   <text class="box-title" x="305" y="818">Step 4</text>
   <text class="box-text" x="305" y="842">Benchmark if needed.</text>
   <text class="box-text" x="305" y="862">Load, then H1.</text>
-  <text class="box-text" x="305" y="882">Four questions pick classic row.</text>
+  <text class="box-text" x="305" y="882">Questions pick classic row.</text>
   <path class="edge" d="M485,838 L510,838" marker-end="url(#arrow)"/>
   <rect class="c7" x="514" y="788" width="200" height="100" rx="12"/>
   <rect class="bar7" x="514" y="804" width="4" height="68" rx="2"/>
