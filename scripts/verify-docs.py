@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
-"""Verify README anchor links and Hybrid doc consistency (R1-20)."""
+"""Verify README anchor links and Hybrid doc consistency."""
 from __future__ import annotations
 
 import re
 import sys
 from pathlib import Path
+from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# GitHub-style heading slug (approximation used by github-slugger)
+
 def slugify(title: str) -> str:
     s = title.strip().lower()
-    s = re.sub(r"<[^>]+>", "", s)  # drop HTML in headings if any
+    s = re.sub(r"<[^>]+>", "", s)
     s = re.sub(r"[^\w\s-]", "", s)
     s = re.sub(r"\s+", "-", s)
     s = re.sub(r"-+", "-", s)
@@ -32,13 +33,11 @@ def headings_by_file() -> dict[Path, set[str]]:
     return out
 
 
-LINK_RE = re.compile(
-    r"\[[^\]]*\]\((?P<target>[^)#]+)(?:#(?P<anchor>[^)]+))?\)"
-)
+LINK_RE = re.compile(r"\[[^\]]*\]\((?P<href>[^)]+)\)")
 
 
 def resolve_link(from_file: Path, target: str) -> Path | None:
-    if target.startswith("http://") or target.startswith("https://"):
+    if not target or target.startswith("http://") or target.startswith("https://"):
         return None
     p = (from_file.parent / target).resolve()
     try:
@@ -66,6 +65,19 @@ CONSISTENCY_FILES = [
 ]
 
 
+def parse_link(from_file: Path, href: str) -> tuple[Path | None, str | None]:
+    href = unquote(href.strip())
+    if href.startswith("#"):
+        return from_file, href[1:]
+    if "#" in href:
+        path_part, anchor = href.split("#", 1)
+        if not path_part:
+            return from_file, anchor
+        resolved = resolve_link(from_file, path_part)
+        return resolved, anchor
+    return None, None
+
+
 def main() -> int:
     errors: list[str] = []
     heading_map = headings_by_file()
@@ -79,28 +91,29 @@ def main() -> int:
         ROOT / "templates/review.md",
     ]
 
+    same_file_count = 0
+    cross_file_count = 0
+
     for md in check_files:
         if not md.exists():
             errors.append(f"missing file: {md.relative_to(ROOT)}")
             continue
         text = md.read_text(encoding="utf-8")
         for m in LINK_RE.finditer(text):
-            target = m.group("target")
-            anchor = m.group("anchor")
-            if anchor is None:
+            resolved, anchor = parse_link(md, m.group("href"))
+            if anchor is None or resolved is None:
                 continue
-            resolved = resolve_link(md, target)
-            if resolved is None:
-                continue
-            slugs = heading_map.get(resolved, set())
             decoded = anchor.lower()
+            slugs = heading_map.get(resolved, set())
             if decoded not in slugs:
                 errors.append(
                     f"{md.relative_to(ROOT)}: anchor #{anchor} -> {resolved.relative_to(ROOT)} "
-                    f"(have: {sorted(slugs)[:8]}...)" if len(slugs) > 8 else
-                    f"{md.relative_to(ROOT)}: anchor #{anchor} -> {resolved.relative_to(ROOT)} "
                     f"(have: {sorted(slugs)})"
                 )
+            if resolved == md:
+                same_file_count += 1
+            else:
+                cross_file_count += 1
 
     readme_text = (ROOT / "README.md").read_text(encoding="utf-8")
     readme_slugs = {
@@ -114,7 +127,9 @@ def main() -> int:
             return True
         if marker == "H2" and ("H1-H3" in text or "H2," in text or "H2 " in text):
             return True
-        if marker == "local ladder" and re.search(r"local ladder|H1[-–]H3|H2,\s*H3", text, re.I):
+        if marker == "local ladder" and re.search(
+            r"local ladder|H1[-–]H3|H2,\s*H3", text, re.I
+        ):
             return True
         if marker == "hybrid-variant-experimental" and re.search(
             r"hybrid-variant-experimental|Hybrid variant", text, re.I
@@ -145,8 +160,10 @@ def main() -> int:
         return 1
 
     print("verify-docs: OK")
-    print(f"  checked {len(check_files)} markdown files for internal #anchors")
-    print(f"  checked Hybrid markers in {len(CONSISTENCY_FILES)} files")
+    print(f"  same-file anchors checked: {same_file_count}")
+    print(f"  cross-file anchors checked: {cross_file_count}")
+    print(f"  markdown files scanned: {len(check_files)}")
+    print(f"  Hybrid consistency files: {len(CONSISTENCY_FILES)}")
     return 0
 
 

@@ -30,10 +30,10 @@ The human merges, tags, and releases. Agents do not run those git operations, in
 
 Before step 1, the lead asks the human which variant to run: classic (this section) or [Hybrid](#hybrid-variant-experimental). Classic is the default.
 
-1. **Critique.** Before the plan critic is launched, the human confirms exemption, risk, data collection, account system, and Flow (`flow: classic` or `flow: hybrid`) in the brief. Exemption, risk, data collection, and account system pick the judgment model; Flow picks the executor path (classic cloud agent vs local Hybrid). Naming the variant in the request skips the lead's question only; the human must still write the Flow line before execution. Skip the critic only when that confirmed exemption says so. Otherwise the plan critic is one judgment agent, on that model, with no shared history with the lead. It returns one list of holes and questions. The lead asks the human that list once, records the answers in the brief, and writes the plan. Further holes are plan-review findings. There is no second critic pass unless the human asks for one.
+1. **Critique.** Before the plan critic is launched, the human confirms exemption, risk, data collection, account system, and Flow (`flow: classic` or `flow: hybrid`) in the brief. Exemption, risk, data collection, and account system pick the judgment model; Flow picks the executor path (classic cloud agent vs local Hybrid). Naming the variant in the request skips the lead's question only; the human must still write `flow: classic` or `flow: hybrid` in the brief before step 4. Until then, execution does not start. Skip the critic only when that confirmed exemption says so. Otherwise the plan critic is one judgment agent, on that model, with no shared history with the lead. It returns one list of holes and questions. The lead asks the human that list once, records the answers in the brief, and writes the plan. Further holes are plan-review findings. There is no second critic pass unless the human asks for one.
 2. **Brief and plan.** Finish [templates/brief.md](templates/brief.md): acceptance, stack, devices, baseline, and the rest. Exemption, risk, data collection, account system, and Flow were confirmed in step 1. The accepted plan is pasted in the brief or committed on the branch before execution. A private chat link does not count. Do not start implementation until the plan is accepted, or the brief contains a human override. [Hybrid](#hybrid-variant-experimental) runs only after the human writes `flow: hybrid`.
 3. **Plan review.** Unless the confirmed exemption skips it. The lead runs the loop in [Loops](#loops). The plan reviewer writes one report and stops.
-4. **Execute.** Classic: launch at the [starting attempt](#starting-attempt) on a Cursor cloud agent. Hybrid: after the human has written `flow: hybrid`, [load and benchmark](#local-runtime) at this step, then launch H1; the four questions in [Starting attempt](#starting-attempt) pick only the classic row used after H3 fails or on a classic run. The executor opens a draft PR. Unless the confirmed exemption skips them, unit tests and CI are not enough: launch the real stack, re-test against that running system, and compare to the pre-change baseline. When the brief sets device proof to `human`, the human runs the named commands and attaches the artifacts. The executor does not claim it ran a device or a simulator the executor that actually ran cannot run (for example a simulator only a human's machine can reach on Hybrid). QA fails the PR when those artifacts are missing.
+4. **Execute.** Classic: launch at the [starting attempt](#starting-attempt) on a Cursor cloud agent. Hybrid: after the human has written `flow: hybrid`, [load and benchmark](#local-runtime) at this step, then launch H1; the four questions in [Starting attempt](#starting-attempt) pick only the classic row used after H3 fails or on a classic run. The executor opens a draft PR. Unless the confirmed exemption skips them, unit tests and CI are not enough: launch the real stack, re-test against that running system, and compare to the pre-change baseline. When the brief sets device proof to `human`, the human runs the named commands and attaches the artifacts. The executor does not claim it ran a device or a simulator that the executor which actually ran cannot run (for example a simulator only reachable on the human's machine while Hybrid runs locally). QA fails the PR when those artifacts are missing.
 5. **CI gate.** CI is the commands in the brief. Tests, typecheck, lint, and build must be green when the brief lists them. A missing lint or typecheck script is green only when the brief lists that command as `absent`. Do not invent an extra job. Red CI returns to the executor as an [execution attempt](#what-counts-as-an-attempt). QA and the reviewer never see a red build.
 6. **QA.** Unless the confirmed exemption skips it. The lead runs the loop. QA uses the same model as code review. QA posts one report and stops. QA never edits, commits, or pushes.
 7. **Code review.** Unless the confirmed exemption skips it. See [Risk-based review](#risk-based-review). The reviewer posts one report and stops. The reviewer never edits, commits, or pushes.
@@ -94,15 +94,15 @@ In a [Hybrid](#hybrid-variant-experimental) run, when the local runtime or model
 
 An execution attempt is one row of the classic [attempt ladder](#attempt-ladder) or the Hybrid [local ladder](#local-ladder): a launch whose job is to get the accepted plan to green CI. QA rounds and code-review rounds do not consume attempts.
 
-**Infra failures** (runtime unreachable, `load` refusing params that do not fit free memory, harness crash before the agent runs) are not execution attempts. Stop per [Stop](#stop), fix or switch Flow, then retry from the same ladder row when execution can resume. A required param retune after memory or speed failure is a new local attempt (H3 or a later row), not H2.
+**Infra failures** (runtime unreachable, harness crash before the agent runs) are not execution attempts. `load` refusing params that do not fit free memory is infra: follow the memory rules below, not H2. Stop per [Stop](#stop) when the human must choose. A required param retune after memory or speed failure is H3, not H2.
 
 Classic: a follow-up may repeat the same model and the same params on the same agent. Paste the failing log verbatim. Any change of model id or of any param is a new cloud agent, on the same branch and the same PR. The new agent does not inherit the previous chat.
 
-Hybrid: H2 is one same-params follow-up only when the failure is not memory, speed that requires retuning, or infra. Otherwise advance to H3 (retuned params) or stop. Any change of local params opens a new local agent on the same branch and PR. After [idle unload](#local-runtime), a follow-up may use a restored session or a new local process; that is still the same attempt row if params are unchanged and the prior row was H2.
+Hybrid: H2 is one same-params follow-up only when the failure is not memory, speed that requires retuning, or infra. Otherwise advance to H3 (retuned params) or stop. Any change of local params opens a new local agent on the same branch and PR. After a legal [idle unload](#local-runtime), a follow-up may use a restored session or a new local process; same params on the same attempt row (H1, H2, or a post-green follow-up) still count as that row, not a new attempt.
 
 The classic ladder is the path to the first green CI, from the starting attempt (or from the classic row after Hybrid fallback). Until that first green CI, on the normal classic ladder, a red CI run advances to the next classic row.
 
-Hybrid before first green: a red CI on H1 or H2 goes to H3 if not already there; a red CI on H3 [unloads](#local-runtime) and continues at the classic row the four questions picked, with every local log pasted. After that first green CI, classic and post-fallback behavior match the normal ladder below.
+Hybrid before first green: a red CI on H1 goes to H2 when H2 is allowed; it skips H2 and opens H3 when memory, retune-required speed, or infra forbids H2. A red CI on H2 goes to H3. A red CI on H3, or H3 failing because retuned params still cannot load, [unloads](#local-runtime) and continues at the classic row the four questions picked, with every local log pasted. After that first green CI, classic and post-fallback behavior match the normal ladder below.
 
 After that first green CI, on the normal classic ladder, a QA or review fix is a follow-up on the current executor (local until fallback, then cloud). It does not advance the ladder. The new commit then follows [Loops](#loops). If that follow-up's CI stays red, advance to the next row that opens a new agent (next local row before fallback, then classic rows), and paste the log. If no such row remains, stop and ask the human.
 
@@ -110,7 +110,7 @@ On the security-sensitive path, a red CI run before the first green uses one sam
 
 ### Attempt ladder
 
-Pass `model.params` explicitly. Confirm the model and the params with `GET /v1/models` before launch.
+Classic cloud launches only: pass `model.params` explicitly and confirm the model and params with `GET /v1/models` before launch. Hybrid uses local `status` after `load`, not `GET /v1/models`.
 
 Composer accepts `fast`. Grok accepts `reasoning_effort` (`low`, `medium`, `high`, `xhigh`), `context`, and `fast`. Opus accepts `effort`, `context`, and `fast`. Opus has no reasoning param. Do not send `reasoning_effort` to Opus. Sonnet accepts `reasoning_effort`. This flow does not launch Sonnet.
 
@@ -151,7 +151,7 @@ Ask four questions (for every run, including Hybrid):
 
 On a Hybrid run with `flow: hybrid` and `risk: normal`, launch H1 first at step 4. The four questions pick only the classic row used after H3 fails or if the human later switches to classic with `flow: classic`. They do not skip H1-H3.
 
-An architecture decision is a new package boundary, a new public contract, or a change both sides cannot implement from the brief alone. It is not a synonym for "hard". It starts at attempt 3. It does not start on a third-party model. When question 4 is also "yes", the security-sensitive start wins.
+An architecture decision is a new package boundary, a new public contract, or a change both sides cannot implement from the brief alone. It is not a synonym for "hard". On classic it starts at attempt 3. On Hybrid with `flow: hybrid`, launch H1 first; attempt 3 is only the classic fallback row after H3 fails. It does not start on a third-party model. When question 4 is also "yes", the security-sensitive start wins.
 
 ### Examples
 
@@ -280,16 +280,16 @@ Hybrid replaces the cloud executor with a coding agent that runs on a local open
 ### Choosing the variant
 
 - On every development task, before the plan critic is launched, the lead asks the human one question: classic or Hybrid. It skips the question only when the human already named the variant in the request. The human must still write `flow: classic` or `flow: hybrid` in the brief before execution; the request is not the brief line.
-- Hybrid applies only after the human writes `flow: hybrid` in the brief. Without that line, the run is classic.
-- The lead offers Hybrid only when it can reach the [local runtime](#local-runtime). When the runtime is unreachable, or Hybrid was requested but `flow: hybrid` is already written, follow [Stop](#stop): do not silently fall back to classic.
+- Hybrid applies only after the human writes `flow: hybrid` in the brief. Classic applies only after the human writes `flow: classic`. The lead's default question is classic, but step 4 waits for one of those lines.
+- The lead offers Hybrid only when it can reach the [local runtime](#local-runtime). Follow [Stop](#stop) only when the runtime or model is unavailable, or when the human chose Hybrid but the lead cannot reach the runtime. Do not silently fall back to classic. A written `flow: hybrid` with a reachable runtime starts the Hybrid path at step 4.
 - Hybrid is for `risk: normal` only. On `risk: security-sensitive`, or when the brief already says `flow: hybrid` but risk is security-sensitive, Hybrid is not available: stop and ask the human to write `flow: classic` and confirm `risk: security-sensitive` before classic execution. If a reviewer upgrades the class during a Hybrid run, cancel the local agent, unload, keep local commits, keep the local vendor in executor families, require the human lines above, then continue from the [security-sensitive start](#security-sensitive) with no further local attempts.
 - Best-of-N does not combine with Hybrid; see [Best-of-N](#best-of-n).
 
 ### Local runtime
 
-The lead drives the local runtime through tools, never by hand. **Idle** means no agent is running: no `run` in progress. Idle unload must not cancel a running `run`. After a legal idle unload, a follow-up for the same attempt row may restore the same chat session or start a new local process; same params and same row (for example H2) still count as that row, not a new attempt.
+The lead drives the local runtime through tools, never by hand. **Idle** means no agent is running: no `run` in progress. Idle unload must not cancel a running `run`. After a legal idle unload, a follow-up for the same attempt row may restore the same chat session or start a new local process; unchanged params on that row still count as the same attempt, not a new one.
 
-Only one Hybrid run's loaded model per machine at a time, unless the human's runtime documents sharing. Before starting the full stack or CI after `load`, re-check free memory against params and headroom (CI, stack, system).
+Only one Hybrid run's loaded model per machine at a time, unless the human's runtime documents sharing. Before starting the full stack or CI after `load`, re-check free memory against params and headroom (CI, stack, system). If the re-check fails, try one H3-style retune (lower context or slots), `unload` if needed, `load`, and confirm `status`. If memory is still insufficient, [unload](#local-runtime) and fall back to the classic row the four questions picked, or [Stop](#stop) and ask the human to fix resources or write `flow: classic`. When H3 itself fails because even retuned params cannot load, unload and fall back to that classic row; do not open another local row.
 
 The runtime provides:
 
@@ -312,7 +312,7 @@ Recommended shape: an MCP server for these controls, with the model served on lo
 - The lead picks the params: context, parallel slots (the subagent count), quantization, and engine-specific knobs. It picks them from the task (files in scope, plan size, context needed) and from measured performance on this machine.
 - At step 4, before H1: `load` (or reuse a load from benchmark), run `benchmark` when there is no current recorded result for this model on this machine, or after any engine or hardware change; then set H1 params from that data. Reuse the recorded benchmark until engine or hardware changes. Later Hybrid runs on the same machine skip re-benchmark unless something changed.
 - Params never exceed free memory. Leave room for CI, the full stack, and the rest of the system, and re-check when CI or the stack starts.
-- If a run fails for memory, or speed is too low for the task, the lead lowers context or slots. That retune is a new local attempt (H3 or a new row), not H2. H2 repeats params only when the failure does not require retuning (see [What counts as an attempt](#what-counts-as-an-attempt)).
+- If a run fails for memory, or speed is too low for the task, the lead lowers context or slots. That retune is H3, not H2. H2 repeats params only when the failure does not require retuning (see [What counts as an attempt](#what-counts-as-an-attempt)). When H3 cannot load, fall back to the classic row from the four questions.
 
 ### Local ladder
 

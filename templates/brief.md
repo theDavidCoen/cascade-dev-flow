@@ -14,7 +14,7 @@ The human confirms every field marked (human) before the plan critic is launched
 
 **Product signals (human):** `data collection: yes|no` and `account system: yes|no`. Definitions are in the README. If unsure, write yes.
 
-**Flow (human):** `flow: classic` or `flow: hybrid`. The lead asks before the plan critic is launched unless the request already named the variant; the human still writes this line before execution. Without `flow: hybrid`, the run is classic. Hybrid is for `risk: normal` only.
+**Flow (human):** `flow: classic` or `flow: hybrid`. The lead asks before the plan critic is launched unless the request already named the variant; the human still writes one of these lines before step 4. Hybrid needs `flow: hybrid` and `risk: normal`. Classic needs `flow: classic`.
 
 **Execution:** On classic, model id, params, and the starting attempt row from the README classic ladder; set `fast=false`. On Hybrid (`flow: hybrid`), H1 uses lead-chosen local params at step 4; the four questions pick only the classic row after H3 fails or after the human writes `flow: classic`. Record the classic row in the brief for fallback planning.
 

@@ -66,7 +66,7 @@
   <rect class="bar1" x="56" y="176" width="4" height="80" rx="2"/>
   <text class="num n1" x="76" y="196">1</text>
   <text class="box-title" x="100" y="196">Critique</text>
-  <text class="box-text" x="76" y="224">Human confirms the judge fields.</text>
+  <text class="box-text" x="76" y="224">Human confirms judge fields + Flow.</text>
   <text class="box-text" x="76" y="244">Then one critic pass.</text>
 
   <rect class="c1" x="424" y="160" width="340" height="112" rx="12"/>
@@ -160,8 +160,6 @@
   <text class="chip-text" x="812" y="660">Executor follow-up, then CI.</text>
   <text class="chip-text" x="812" y="680">The cap counts judgment reports.</text>
 
-
-  <path class="dash" d="M226,160 L56,824"/>
   <rect class="panel" x="32" y="740" width="1136" height="248" rx="16"/>
   <text class="label" x="56" y="768">HYBRID SIDE PATH</text>
   <text class="note" x="1144" y="768" text-anchor="end">Classic is the default. README wins.</text>
@@ -199,7 +197,6 @@
   <text class="box-text" x="992" y="842">Summary, fallback,</text>
   <text class="box-text" x="992" y="862">stop, stall, cancel.</text>
   <text class="box-text" x="992" y="882">No model at end.</text>
-  <path class="dash" d="M614,888 L226,364" marker-end="url(#arrow)"/>
   <text class="rule-text" x="56" y="930">Steps 1-3 and 5-9 follow the main path. Judges never run local. Switch to classic needs flow: classic in the brief. README, Hybrid variant.</text>
   <text class="rule-text" x="56" y="952">Fallback after H3 joins the classic cloud row at Execute (step 4 classic ladder).</text>
 
