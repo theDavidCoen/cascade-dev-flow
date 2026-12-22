@@ -23,7 +23,7 @@ Checklist:
 
 - [ ] Goal, scope, and out of scope are unambiguous
 - [ ] The plan matches the current code on the base branch
-- [ ] The human has confirmed exemption, risk, data collection, and account system
+- [ ] The human has confirmed exemption, risk, data collection, account system, and Flow (`flow: classic` or `flow: hybrid`)
 - [ ] Full stack, devices, baseline, and proving artifacts are present, or the brief says `skipped: <class>` or `none` with the README meaning
 - [ ] Device proof is `cloud` or `human`, and a `human` proof names commands and artifacts
 - [ ] Acceptance commands are real and can be re-run, and any missing lint or typecheck is `absent`
