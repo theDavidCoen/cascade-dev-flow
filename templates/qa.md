@@ -22,7 +22,7 @@ Checklist:
 
 - [ ] CI on the brief's commands is already green (do not start if it is red)
 - [ ] You launched the real stack yourself when the brief requires it
-- [ ] When the brief says `cloud`, those devices were exercised, or the path is marked `not tested` if QA itself cannot run them; human device artifacts are attached when proof is `human`; or the brief says `none` or `skipped: <class>`
+- [ ] When the brief says `cloud`, those devices were exercised. Leave this box unchecked when a required device path was not run, including when the report marks that path `not tested`. Human device artifacts are attached when proof is `human`, or the brief says `none` or `skipped: <class>`
 - [ ] The baseline comparison was repeated, not just read, when the brief requires it
 - [ ] Proving artifacts match what you observed
 - [ ] You did not edit, commit, or push
