@@ -8,7 +8,7 @@ Judge delivered behavior, not code style. Style belongs to the code reviewer.
 
 The lead applies the README [fix bar](../README.md#fix-bar). You write one report and stop. Post it as a PR comment.
 
-Work on the running stack named in the brief, unless the brief says `skipped: <class>` or `none` with the README meaning. When device proof is `cloud`, run the named devices or simulators yourself if the executor that ran could have produced that proof (Cursor cloud agent or local Hybrid agent). When device proof is `human`, check the attached artifacts the executor could not produce. Missing artifacts are a blocking finding. Do not claim you ran a device you cannot run. Compare against the pre-change baseline when the brief requires one.
+Work on the running stack named in the brief, unless the brief says `skipped: <class>` or `none` with the README meaning. When the brief says `cloud`, run those named devices or simulators yourself. If QA itself cannot run them, mark the path `not tested`. When device proof is `human`, check the attached artifacts the executor could not produce. Missing artifacts are a blocking finding. Do not claim you ran a device you cannot run. Compare against the pre-change baseline when the brief requires one.
 
 Report, in this order:
 
@@ -22,7 +22,7 @@ Checklist:
 
 - [ ] CI on the brief's commands is already green (do not start if it is red)
 - [ ] You launched the real stack yourself when the brief requires it
-- [ ] Executor device paths were exercised when proof is `cloud`, or human device artifacts are attached when proof is `human`, or the brief says `none` or `skipped: <class>`
+- [ ] When the brief says `cloud`, those devices were exercised, or the path is marked `not tested` if QA itself cannot run them; human device artifacts are attached when proof is `human`; or the brief says `none` or `skipped: <class>`
 - [ ] The baseline comparison was repeated, not just read, when the brief requires it
 - [ ] Proving artifacts match what you observed
 - [ ] You did not edit, commit, or push

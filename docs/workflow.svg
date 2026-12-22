@@ -197,8 +197,9 @@
   <text class="box-text" x="992" y="842">Summary, fallback,</text>
   <text class="box-text" x="992" y="862">stop, stall, cancel.</text>
   <text class="box-text" x="992" y="882">No model at end.</text>
-  <text class="rule-text" x="56" y="930">Steps 1-3 and 5-9 follow the main path. Judges never run local. Switch to classic needs flow: classic in the brief. README, Hybrid variant.</text>
-  <text class="rule-text" x="56" y="952">Fallback after H3 joins the classic cloud row at Execute (step 4 classic ladder).</text>
+  <text class="rule-text" x="56" y="930">Steps 1-3 and 5-9 follow the main path. Judges never run local. Switch to classic needs flow: classic in the brief.</text>
+  <text class="rule-text" x="56" y="952">Automatic H3 fallback does not rewrite Flow. Fallback after H3 joins the classic cloud row at Execute.</text>
+  <text class="rule-text" x="56" y="974">README, Hybrid variant.</text>
 
   <rect class="panel" x="32" y="1008" width="1136" height="168" rx="16"/>
   <text class="label" x="56" y="1036">README SECTIONS</text>

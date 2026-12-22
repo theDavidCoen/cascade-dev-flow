@@ -49,9 +49,12 @@ def headings_by_file() -> dict[Path, set[str]]:
 LINK_RE = re.compile(r"\[[^\]]*\]\((?P<href>[^)]+)\)")
 
 
+SCHEME_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
+
+
 def resolve_link(from_file: Path, target: str) -> tuple[Path | None, str | None]:
     """Return (path, error). path is None for empty or external targets."""
-    if not target or target.startswith("http://") or target.startswith("https://"):
+    if not target or SCHEME_RE.match(target):
         return None, None
     p = (from_file.parent / target).resolve()
     try:
@@ -85,6 +88,8 @@ def parse_link(
     from_file: Path, href: str
 ) -> tuple[Path | None, str | None, str | None]:
     href = unquote(href.strip())
+    if not href or SCHEME_RE.match(href):
+        return None, None, None
     if href.startswith("#"):
         return from_file, href[1:], None
     if "#" in href:
@@ -93,7 +98,8 @@ def parse_link(
             return from_file, anchor, None
         resolved, err = resolve_link(from_file, path_part)
         return resolved, anchor, err
-    return None, None, None
+    resolved, err = resolve_link(from_file, href)
+    return resolved, None, err
 
 
 def main() -> int:
@@ -121,6 +127,17 @@ def main() -> int:
             href = m.group("href")
             resolved, anchor, link_err = parse_link(md, href)
             if anchor is None:
+                if resolved is None and not link_err:
+                    continue
+                if link_err:
+                    errors.append(
+                        f"{md.relative_to(ROOT)}: relative link {href!r} {link_err}"
+                    )
+                    continue
+                if resolved is None or not resolved.exists():
+                    errors.append(
+                        f"{md.relative_to(ROOT)}: relative link {href!r} points to missing file"
+                    )
                 continue
             if link_err:
                 errors.append(
