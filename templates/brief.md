@@ -16,7 +16,7 @@ The human confirms every field marked (human) before the plan critic is launched
 
 **Flow (human):** `flow: classic` or `flow: hybrid`. The lead asks before the plan critic is launched unless the request already named the variant; the human still writes one of these lines before step 4. Hybrid needs `flow: hybrid` and `risk: normal`. Classic needs `flow: classic`.
 
-**Free memory (human, Hybrid only):** write `free memory` when you want the lead to Stop and free local memory instead of retuning to H3 or falling back to classic. This line is human-only. After you free memory and the brief still says `flow: hybrid`, the lead resumes the same ladder row. Omit this line to keep automatic H3 fallback as the default.
+**Free memory (human, Hybrid only):** write `free memory` when you want the lead to Stop and free local memory instead of retuning to H3 or falling back to classic. This line is human-only. After you free memory and the brief still says `flow: hybrid`, the lead resumes the same ladder row. Omit this line to keep automatic H3 fallback as the default. Full rule: README [Free memory](../README.md#free-memory).
 
 **Execution:** On classic, model id, params, and the starting attempt row from the README classic ladder; set `fast=false`. On Hybrid (`flow: hybrid`), H1 uses lead-chosen local params at step 4; the four questions pick only the classic row after H3 fails or after the human writes `flow: classic`. Record the classic row in the brief for fallback planning.
 

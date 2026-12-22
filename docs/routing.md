@@ -10,7 +10,7 @@ Use these sections:
 - [Judgment roles](../README.md#judgment-roles) for who judges, families (including the local vendor on Hybrid), co-review, and Flow confirmation
 - [Step exemptions](../README.md#step-exemptions) for which steps the human may skip and human-only lines including `flow: hybrid` / `flow: classic` / `free memory`
 - [Best-of-N](../README.md#best-of-n) for parallel Composer attempts (not combinable with Hybrid)
-- [Hybrid variant (experimental)](../README.md#hybrid-variant-experimental) for choosing the variant, local runtime, params, local ladder H1-H3, lifecycle, record, and fallback to the classic row
+- [Hybrid variant (experimental)](../README.md#hybrid-variant-experimental) for choosing the variant, [Free memory](../README.md#free-memory), local runtime, params, local ladder H1-H3, lifecycle, record, and fallback to the classic row
 - [Examples](../README.md#examples) for signing, package split, typo-only docs, and a Hybrid fallback example
 
 Do not keep a second ladder, a second fix bar, or a second model list in this file.
