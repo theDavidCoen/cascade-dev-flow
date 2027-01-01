@@ -276,6 +276,16 @@ Best-of-N runs only after the human writes `best-of-n: yes` in the brief, and on
 
 The two parallel agents are `composer-2.5` with `fast=false`, on separate branches. They take the place of attempts 1 and 2, and they are not a follow-up pair. If neither CI run is green, continue at attempt 3 with both logs. If both are green, the first green PR continues and the lead closes the other. The winner still follows [Step exemptions](#step-exemptions).
 
+## Performance claims
+
+When the brief or the PR claims a performance change, the executor measures before and after on the same machine or device, with the same build settings and the same data. It runs at least 5 alternating runs per side and checks that the outputs are correct. On Android, both sides use the same device or emulator. When the brief sets device proof to `human`, the human runs the named measurement commands and attaches the results. The executor reports the median, the range, the number of runs, and the errors. If the difference is within the run-to-run variation, it reports no measurable difference. The Hybrid runtime benchmark follows [Params](#params). This section adds no agent and no CI job.
+
+## Rules for borrowed instructions
+
+This README wins over any external skill or instruction. The lead names any external instructions explicitly in the launch prompt and pins them to a commit. External skills launch no agents, change no models or params, and add no rounds, reports, or CI jobs.
+
+External skills do not authorize opening issues or PRs, or merging. The executor still opens the task's draft PR as in [Roles](#roles). For any additional issue or PR that an external skill suggests, the lead first shows the human a draft in chat and waits for the human's explicit OK. QA and the reviewer never edit, commit, or push. Agents do not merge, tag, or release.
+
 ## Hybrid variant (experimental)
 
 Hybrid replaces the cloud executor with a coding agent that runs on a local open-weight model, on the human's own machine. Everything else is the classic flow: brief, plan critic, plan review, CI gate, QA, code review, fix bar, loops, judgment models, and human OK. Judges never run on the local model.
